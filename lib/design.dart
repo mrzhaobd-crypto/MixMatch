@@ -186,7 +186,7 @@ class Art extends StatelessWidget {
   final double radius;
   @override
   Widget build(BuildContext context) {
-    final picture = DecoratedBox(
+    final illustration = DecoratedBox(
       decoration: BoxDecoration(
         color: Color(tones[(r.id - 1) % tones.length]),
         borderRadius: BorderRadius.circular(radius),
@@ -198,6 +198,25 @@ class Art extends StatelessWidget {
           excludeFromSemantics: true,
         ),
       ),
+    );
+    final vm = context.watch<MixMatchViewModel>();
+    final usePhoto = r.hasPhoto && vm.photos && vm.repo.networkPhotos;
+    final picture = Semantics(
+      image: true,
+      label: '${r.name} 음료',
+      child: usePhoto
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(radius),
+              child: Image.network(
+                '${vm.repo.base}/photo/${r.drinkId}',
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                frameBuilder: (_, child, frame, _) =>
+                    frame == null ? illustration : child,
+                errorBuilder: (_, _, _) => illustration,
+              ),
+            )
+          : illustration,
     );
     if (hero == null || MediaQuery.disableAnimationsOf(context)) return picture;
     return Hero(tag: hero!, child: picture);
@@ -249,13 +268,18 @@ class ChipChoice extends StatelessWidget {
     this.tap, {
     super.key,
     this.exclude = false,
+    this.group,
   });
   final String title;
   final bool on, exclude;
+  final String? group;
   final VoidCallback tap;
   @override
   Widget build(BuildContext context) => ChoiceChip(
-    label: Text(title),
+    label: Text(
+      title,
+      semanticsLabel: group == null ? title : "$group, $title",
+    ),
     selected: on,
     onSelected: (_) => tap(),
     showCheckmark: false,
@@ -291,4 +315,4 @@ class Primary extends StatelessWidget {
   );
 }
 
-const credit = '성인용 레시피  ·  AI 보조 일러스트 및 설명';
+const credit = '성인용 · 사진 TheCocktailDB · AI 보조 삽화와 설명';

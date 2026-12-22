@@ -53,3 +53,6 @@ server/node_modules/
 server/db.json
 *.log
 *.pid
+
+server/db.json*
+server/phone-*.json*

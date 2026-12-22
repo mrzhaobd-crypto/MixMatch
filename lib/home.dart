@@ -17,6 +17,15 @@ class _HomePageState extends State<HomePage> {
   String category = '전체', query = '';
   bool search = false;
   final controller = TextEditingController();
+  Future<List<String>>? online;
+  void lookup() {
+    if (query.trim().isNotEmpty) {
+      setState(() {
+        online = context.read<MixMatchViewModel>().repo.search(query.trim());
+      });
+    }
+  }
+
   @override
   void dispose() {
     controller.dispose();
@@ -26,6 +35,7 @@ class _HomePageState extends State<HomePage> {
   void reset() {
     controller.clear();
     setState(() {
+      online = null;
       category = '전체';
       query = '';
       search = false;
@@ -34,12 +44,14 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final recipes = context.watch<MixMatchViewModel>().catalog;
+    final vm = context.watch<MixMatchViewModel>();
+    final recipes = vm.catalog;
     final categories = [
       '전체',
       '탄산',
       '새콤한',
       '달콤한',
+      '쌉쌀한',
       '드라이한',
       ...recipes.map((r) => r.base).toSet(),
     ];
@@ -52,6 +64,7 @@ class _HomePageState extends State<HomePage> {
                 '탄산' => r.fizz,
                 '새콤한' => r.sour >= 4,
                 '달콤한' => r.sweet >= 4,
+                '쌉쌀한' => r.bitter >= 4,
                 '드라이한' => r.sweet <= 2,
                 _ => r.base == category,
               },
@@ -66,6 +79,14 @@ class _HomePageState extends State<HomePage> {
             children: [
               Text('MixMatch', style: brand(34)),
               const Spacer(),
+              IconButton(
+                tooltip: vm.photos ? '일러스트로 보기' : '실제 사진으로 보기',
+                icon: Icon(
+                  vm.photos ? Icons.palette_outlined : Icons.photo_outlined,
+                  color: pine,
+                ),
+                onPressed: vm.switchPhotos,
+              ),
               IconButton(
                 tooltip: search ? '검색 닫기' : '검색',
                 onPressed: () =>
@@ -83,7 +104,11 @@ class _HomePageState extends State<HomePage> {
             TextField(
               autofocus: true,
               controller: controller,
-              onChanged: (s) => setState(() => query = s),
+              onSubmitted: (_) => lookup(),
+              onChanged: (s) => setState(() {
+                query = s;
+                online = null;
+              }),
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 hintText: '이름이나 재료를 검색하세요',
@@ -91,7 +116,57 @@ class _HomePageState extends State<HomePage> {
             )
           else
             BannerArt(onTap: widget.onTaste),
-          const SizedBox(height: 26),
+          if (search && query.trim().isNotEmpty) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: lookup,
+                icon: const Icon(Icons.travel_explore),
+                label: const Text('TheCocktailDB에서 영문명 검색'),
+              ),
+            ),
+            if (online != null)
+              FutureBuilder(
+                future: online,
+                builder: (context, s) {
+                  if (s.connectionState != ConnectionState.done) {
+                    return const LinearProgressIndicator();
+                  }
+                  if (s.hasError) {
+                    return TextButton(
+                      onPressed: lookup,
+                      child: const Text('온라인 검색 실패 · 다시 시도'),
+                    );
+                  }
+                  final matches = recipes
+                      .where((r) => s.requireData.contains(r.drinkId))
+                      .toList();
+                  if (matches.isEmpty) {
+                    return const Text('온라인 검색과 일치하는 선정 레시피가 없어요.');
+                  }
+                  return Wrap(
+                    spacing: 6,
+                    children: [
+                      for (final r in matches)
+                        ActionChip(
+                          label: Text(r.en),
+                          onPressed: () =>
+                              go(context, Detail(r, 'external-${r.id}')),
+                        ),
+                    ],
+                  );
+                },
+              ),
+          ],
+          if (vm.photos)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                '사진 · TheCocktailDB   /   AI 보조 삽화와 설명',
+                style: font(12, 450, muted),
+              ),
+            ),
+          const SizedBox(height: 18),
           Row(
             children: [
               Text(search ? '검색 결과' : '칵테일 둘러보기', style: font(21, 800)),

@@ -5,11 +5,6 @@
       "name": "팔로마",
       "en": "Paloma",
       "base": "데킬라",
-      "sweet": 2,
-      "sour": 4,
-      "light": true,
-      "fizz": true,
-      "note": "자몽의 쌉싸름한 끝맛을 라임과 탄산이 산뜻하게 살려요.",
       "ingredients": {
         "데킬라": "45ml",
         "자몽": "60ml",
@@ -21,18 +16,15 @@
         "자몽과 라임을 짜서 즙을 내요.",
         "얼음을 채운 잔에 데킬라와 과즙, 소금을 넣어요.",
         "탄산수를 붓고 가볍게 저어요."
-      ]
+      ],
+      "drinkId": "17253",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/samm5j1513706393.jpg"
     },
     {
       "id": 2,
       "name": "모히토",
       "en": "Mojito",
       "base": "럼",
-      "sweet": 3,
-      "sour": 4,
-      "light": true,
-      "fizz": true,
-      "note": "민트 잎의 시원한 향과 새콤한 라임이 어우러져요.",
       "ingredients": {
         "럼": "45ml",
         "민트": "8잎",
@@ -44,18 +36,15 @@
         "민트를 가볍게 눌러 향을 내요.",
         "라임즙과 시럽, 럼을 넣고 얼음을 채워요.",
         "탄산수를 부어 아래에서 위로 한번 섞어요."
-      ]
+      ],
+      "drinkId": "11000",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/metwgh1606770327.jpg"
     },
     {
       "id": 3,
       "name": "에스프레소 마티니",
       "en": "Espresso Martini",
       "base": "보드카",
-      "sweet": 3,
-      "sour": 1,
-      "light": false,
-      "fizz": false,
-      "note": "진한 커피 향 위에 부드러운 거품이 올라와요.",
       "ingredients": {
         "보드카": "40ml",
         "에스프레소": "30ml",
@@ -66,18 +55,15 @@
         "에스프레소를 식혀요.",
         "재료를 얼음과 함께 셰이커에 넣고 힘껏 흔들어요.",
         "차가운 잔에 얼음을 걸러 따라요."
-      ]
+      ],
+      "drinkId": "17212",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/n0sx531504372951.jpg"
     },
     {
       "id": 4,
       "name": "아페롤 스프리츠",
       "en": "Aperol Spritz",
       "base": "와인",
-      "sweet": 3,
-      "sour": 2,
-      "light": true,
-      "fizz": true,
-      "note": "오렌지 껍질의 쌉쌀한 향이 탄산과 함께 퍼져요.",
       "ingredients": {
         "프로세코": "90ml",
         "아페롤": "60ml",
@@ -88,18 +74,15 @@
         "큰 와인 잔에 얼음을 담아요.",
         "프로세코, 아페롤, 탄산수 순으로 부어요.",
         "한 번 젓고 오렌지를 얹어요."
-      ]
+      ],
+      "drinkId": "178325",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/iloasq1587661955.jpg"
     },
     {
       "id": 5,
       "name": "진 토닉",
       "en": "Gin & Tonic",
       "base": "진",
-      "sweet": 2,
-      "sour": 2,
-      "light": true,
-      "fizz": true,
-      "note": "드라이한 허브 향과 토닉의 쌉싸름함이 깔끔해요.",
       "ingredients": {
         "진": "45ml",
         "토닉워터": "120ml",
@@ -109,18 +92,15 @@
         "얼음으로 잔을 차갑게 해요.",
         "진과 토닉워터를 천천히 부어요.",
         "라임을 살짝 짜서 넣어요."
-      ]
+      ],
+      "drinkId": "11403",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/k0508k1668422436.jpg"
     },
     {
       "id": 6,
       "name": "네그로니",
       "en": "Negroni",
       "base": "진",
-      "sweet": 2,
-      "sour": 1,
-      "light": false,
-      "fizz": false,
-      "note": "비터의 쓴맛 뒤로 묵직한 허브 향이 남아요.",
       "ingredients": {
         "진": "30ml",
         "캄파리": "30ml",
@@ -131,18 +111,15 @@
         "얼음이 든 잔에 세 가지 술을 부어요.",
         "차가워질 때까지 천천히 저어요.",
         "오렌지 껍질을 비틀어 향을 더해요."
-      ]
+      ],
+      "drinkId": "11003",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/qgdu971561574065.jpg"
     },
     {
       "id": 7,
       "name": "마르가리타",
       "en": "Margarita",
       "base": "데킬라",
-      "sweet": 2,
-      "sour": 5,
-      "light": true,
-      "fizz": false,
-      "note": "선명한 라임의 신맛과 소금의 짭짤한 대비가 매력적이에요.",
       "ingredients": {
         "데킬라": "50ml",
         "라임": "25ml",
@@ -153,18 +130,15 @@
         "잔 가장자리 절반에 소금을 묻혀요.",
         "나머지 재료를 얼음과 함께 흔들어요.",
         "얼음을 걸러 잔에 부어요."
-      ]
+      ],
+      "drinkId": "11007",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/5noda61589575158.jpg"
     },
     {
       "id": 8,
       "name": "위스키 사워",
       "en": "Whiskey Sour",
       "base": "위스키",
-      "sweet": 3,
-      "sour": 4,
-      "light": false,
-      "fizz": false,
-      "note": "레몬의 상큼함이 위스키의 묵직한 향을 감싸요.",
       "ingredients": {
         "위스키": "50ml",
         "레몬": "25ml",
@@ -175,18 +149,15 @@
         "레몬을 짜서 즙을 내요.",
         "체리를 빼고 모든 재료를 얼음과 흔들어요.",
         "걸러서 새 얼음 위에 붓고 체리를 올려요."
-      ]
+      ],
+      "drinkId": "11004",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/hbkfsh1589574990.jpg"
     },
     {
       "id": 9,
       "name": "피냐 콜라다",
       "en": "Piña Colada",
       "base": "럼",
-      "sweet": 5,
-      "sour": 2,
-      "light": false,
-      "fizz": false,
-      "note": "달콤한 파인애플과 코코넛이 크리미하게 섞여요.",
       "ingredients": {
         "럼": "45ml",
         "파인애플": "90ml",
@@ -196,18 +167,15 @@
         "파인애플 과즙에 럼과 코코넛크림을 넣어요.",
         "잘게 부순 얼음과 함께 갈아요.",
         "긴 잔에 천천히 담아요."
-      ]
+      ],
+      "drinkId": "17207",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/upgsue1668419912.jpg"
     },
     {
       "id": 10,
       "name": "코스모폴리탄",
       "en": "Cosmopolitan",
       "base": "보드카",
-      "sweet": 3,
-      "sour": 4,
-      "light": true,
-      "fizz": false,
-      "note": "크랜베리와 라임이 가볍고 산뜻한 여운을 남겨요.",
       "ingredients": {
         "보드카": "40ml",
         "크랜베리": "30ml",
@@ -218,18 +186,15 @@
         "칵테일 잔을 차갑게 해요.",
         "과즙과 나머지 재료를 얼음과 함께 흔들어요.",
         "얼음을 걸러 따라요."
-      ]
+      ],
+      "drinkId": "17196",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/kpsajh1504368362.jpg"
     },
     {
       "id": 11,
       "name": "위스키 하이볼",
       "en": "Whisky Highball",
       "base": "위스키",
-      "sweet": 1,
-      "sour": 1,
-      "light": true,
-      "fizz": true,
-      "note": "단맛이 적고 탄산 사이로 은은한 오크 향이 올라와요.",
       "ingredients": {
         "위스키": "40ml",
         "탄산수": "120ml",
@@ -239,18 +204,14 @@
         "얼음을 잔 가득 채워요.",
         "위스키를 먼저 넣고 탄산수를 부어요.",
         "살짝 저어 레몬을 얹어요."
-      ]
+      ],
+      "drinkId": "local-highball"
     },
     {
       "id": 12,
       "name": "다이키리",
       "en": "Daiquiri",
       "base": "럼",
-      "sweet": 2,
-      "sour": 4,
-      "light": true,
-      "fizz": false,
-      "note": "라임의 또렷한 신맛과 럼의 은은한 단맛을 느껴 보세요.",
       "ingredients": {
         "럼": "50ml",
         "라임": "25ml",
@@ -260,18 +221,15 @@
         "라임즙에 시럽을 넣고 섞어요.",
         "럼과 얼음을 더해 흔들어요.",
         "차게 식힌 잔에 걸러 담아요."
-      ]
+      ],
+      "drinkId": "11006",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/mrz9091589574515.jpg"
     },
     {
       "id": 13,
       "name": "화이트 러시안",
       "en": "White Russian",
       "base": "보드카",
-      "sweet": 4,
-      "sour": 1,
-      "light": false,
-      "fizz": false,
-      "note": "커피와 크림이 층을 이루어 디저트처럼 부드러워요.",
       "ingredients": {
         "보드카": "45ml",
         "커피리큐르": "20ml",
@@ -281,18 +239,15 @@
         "얼음을 채운 잔에 보드카와 커피리큐르를 부어요.",
         "숟가락을 받쳐 크림을 천천히 띄워요.",
         "마시기 전에 가볍게 섞어요."
-      ]
+      ],
+      "drinkId": "12528",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/vsrupw1472405732.jpg"
     },
     {
       "id": 14,
       "name": "톰 콜린스",
       "en": "Tom Collins",
       "base": "진",
-      "sweet": 2,
-      "sour": 4,
-      "light": true,
-      "fizz": true,
-      "note": "레몬에이드처럼 새콤하고 끝맛이 가벼워요.",
       "ingredients": {
         "진": "45ml",
         "레몬": "25ml",
@@ -303,18 +258,15 @@
         "레몬즙과 진, 시럽을 섞어요.",
         "긴 잔에 붓고 얼음을 채워요.",
         "탄산수를 더해 가볍게 저어요."
-      ]
+      ],
+      "drinkId": "12402",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/7cll921606854636.jpg"
     },
     {
       "id": 15,
       "name": "미모사",
       "en": "Mimosa",
       "base": "와인",
-      "sweet": 3,
-      "sour": 3,
-      "light": true,
-      "fizz": true,
-      "note": "산뜻한 오렌지 과즙과 고운 기포가 만나요.",
       "ingredients": {
         "프로세코": "75ml",
         "오렌지": "75ml"
@@ -323,18 +275,15 @@
         "프로세코와 잔을 차게 준비해요.",
         "오렌지즙을 잔의 절반까지 부어요.",
         "프로세코를 천천히 채워요."
-      ]
+      ],
+      "drinkId": "17205",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/juhcuu1504370685.jpg"
     },
     {
       "id": 16,
       "name": "올드 패션드",
       "en": "Old Fashioned",
       "base": "위스키",
-      "sweet": 2,
-      "sour": 1,
-      "light": false,
-      "fizz": false,
-      "note": "시럽이 위스키의 짙은 풍미를 둥글게 다듬어 줘요.",
       "ingredients": {
         "위스키": "50ml",
         "시럽": "5ml",
@@ -345,19 +294,492 @@
         "시럽과 비터스를 잔에 넣어요.",
         "큰 얼음과 위스키를 넣고 천천히 저어요.",
         "오렌지 껍질의 향을 입혀요."
-      ]
+      ],
+      "drinkId": "11001",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/vrwquq1478252802.jpg"
+    },
+    {
+      "id": 17,
+      "name": "모스코 뮬",
+      "en": "Moscow Mule",
+      "base": "보드카",
+      "ingredients": {
+        "보드카": "45ml",
+        "라임": "15ml",
+        "진저에일": "100ml"
+      },
+      "steps": [
+        "잔에 얼음과 보드카를 담아요.",
+        "라임즙을 넣고 진저에일을 천천히 부어요.",
+        "가볍게 저어요."
+      ],
+      "drinkId": "11009",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/3pylqc1504370988.jpg"
+    },
+    {
+      "id": 18,
+      "name": "맨해튼",
+      "en": "Manhattan",
+      "base": "위스키",
+      "ingredients": {
+        "위스키": "50ml",
+        "스위트베르무트": "25ml",
+        "비터스": "2대시",
+        "체리": "1개"
+      },
+      "steps": [
+        "체리를 제외한 재료와 얼음을 섞어요.",
+        "차가워지면 얼음을 걸러 잔에 담아요.",
+        "체리로 장식해요."
+      ],
+      "drinkId": "11008",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/yk70e31606771240.jpg"
+    },
+    {
+      "id": 19,
+      "name": "쿠바 리브레",
+      "en": "Cuba Libre",
+      "base": "럼",
+      "ingredients": {
+        "럼": "45ml",
+        "라임": "10ml",
+        "콜라": "120ml"
+      },
+      "steps": [
+        "얼음을 담은 잔에 럼을 넣어요.",
+        "라임즙을 더하고 콜라를 부어요.",
+        "탄산이 남도록 한 번만 저어요."
+      ],
+      "drinkId": "11288",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/wmkbfj1606853905.jpg"
+    },
+    {
+      "id": 20,
+      "name": "김렛",
+      "en": "Gimlet",
+      "base": "진",
+      "ingredients": {
+        "진": "50ml",
+        "라임": "25ml",
+        "시럽": "15ml"
+      },
+      "steps": [
+        "라임즙을 짜요.",
+        "모든 재료를 얼음과 함께 흔들어요.",
+        "차갑게 식힌 잔에 걸러 담아요."
+      ],
+      "drinkId": "17255",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/3xgldt1513707271.jpg"
+    },
+    {
+      "id": 21,
+      "name": "프렌치 75",
+      "en": "French 75",
+      "base": "진",
+      "ingredients": {
+        "진": "30ml",
+        "레몬": "15ml",
+        "시럽": "10ml",
+        "샴페인": "60ml"
+      },
+      "steps": [
+        "진과 레몬즙, 시럽을 얼음과 함께 흔들어요.",
+        "얼음을 걸러 긴 잔에 담아요.",
+        "샴페인을 더해요."
+      ],
+      "drinkId": "17197",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/hrxfbl1606773109.jpg"
+    },
+    {
+      "id": 22,
+      "name": "데킬라 선라이즈",
+      "en": "Tequila Sunrise",
+      "base": "데킬라",
+      "ingredients": {
+        "데킬라": "45ml",
+        "오렌지": "90ml",
+        "석류시럽": "15ml"
+      },
+      "steps": [
+        "얼음과 데킬라를 잔에 담아요.",
+        "오렌지즙을 부어요.",
+        "석류 시럽을 가장자리에 천천히 흘려 넣어요."
+      ],
+      "drinkId": "13621",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/quqyqp1480879103.jpg"
+    },
+    {
+      "id": 23,
+      "name": "카이피리냐",
+      "en": "Caipirinha",
+      "base": "카샤사",
+      "ingredients": {
+        "카샤사": "50ml",
+        "라임": "1개",
+        "설탕": "2작은술"
+      },
+      "steps": [
+        "라임을 잘게 잘라 설탕과 함께 살짝 눌러요.",
+        "잘게 부순 얼음을 채워요.",
+        "카샤사를 더해 섞어요."
+      ],
+      "drinkId": "11202",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/jgvn7p1582484435.jpg"
+    },
+    {
+      "id": 24,
+      "name": "사이드카",
+      "en": "Sidecar",
+      "base": "코냑",
+      "ingredients": {
+        "코냑": "45ml",
+        "트리플섹": "20ml",
+        "레몬": "20ml"
+      },
+      "steps": [
+        "레몬즙을 준비해요.",
+        "재료와 얼음을 넣고 흔들어요.",
+        "차가운 잔에 얼음을 걸러 부어요."
+      ],
+      "drinkId": "12196",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/x72sik1606854964.jpg"
+    },
+    {
+      "id": 25,
+      "name": "벨리니",
+      "en": "Bellini",
+      "base": "와인",
+      "ingredients": {
+        "샴페인": "100ml",
+        "복숭아리큐르": "25ml"
+      },
+      "steps": [
+        "플루트 잔을 차갑게 식혀요.",
+        "복숭아 리큐르를 먼저 넣어요.",
+        "샴페인을 천천히 채워요."
+      ],
+      "drinkId": "17195",
+      "photo": "https://www.thecocktaildb.com/images/media/drink/eaag491504367543.jpg"
     }
   ],
-  "profile": {
-    "taste": {
+  "feedback": [],
+  "flavorProfiles": [
+    {
+      "recipeId": 1,
+      "drinkId": "17253",
+      "bitter": 2,
+      "source": "TheCocktailDB #17253 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 2,
+      "sour": 4,
+      "light": true,
+      "fizz": true,
+      "note": "자몽의 쌉싸름한 끝맛을 라임과 탄산이 산뜻하게 살려요."
+    },
+    {
+      "recipeId": 2,
+      "drinkId": "11000",
+      "bitter": 1,
+      "source": "TheCocktailDB #11000 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 3,
+      "sour": 4,
+      "light": true,
+      "fizz": true,
+      "note": "민트 잎의 시원한 향과 새콤한 라임이 어우러져요."
+    },
+    {
+      "recipeId": 3,
+      "drinkId": "17212",
+      "bitter": 4,
+      "source": "TheCocktailDB #17212 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 3,
+      "sour": 1,
+      "light": false,
+      "fizz": false,
+      "note": "진한 커피 향 위에 부드러운 거품이 올라와요."
+    },
+    {
+      "recipeId": 4,
+      "drinkId": "178325",
+      "bitter": 4,
+      "source": "TheCocktailDB #178325 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 3,
+      "sour": 2,
+      "light": true,
+      "fizz": true,
+      "note": "오렌지 껍질의 쌉쌀한 향이 탄산과 함께 퍼져요."
+    },
+    {
+      "recipeId": 5,
+      "drinkId": "11403",
+      "bitter": 3,
+      "source": "TheCocktailDB #11403 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 2,
+      "sour": 2,
+      "light": true,
+      "fizz": true,
+      "note": "드라이한 허브 향과 토닉의 쌉싸름함이 깔끔해요."
+    },
+    {
+      "recipeId": 6,
+      "drinkId": "11003",
+      "bitter": 5,
+      "source": "TheCocktailDB #11003 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 2,
+      "sour": 1,
+      "light": false,
+      "fizz": false,
+      "note": "비터의 쓴맛 뒤로 묵직한 허브 향이 남아요."
+    },
+    {
+      "recipeId": 7,
+      "drinkId": "11007",
+      "bitter": 2,
+      "source": "TheCocktailDB #11007 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 2,
+      "sour": 5,
+      "light": true,
+      "fizz": false,
+      "note": "선명한 라임의 신맛과 소금의 짭짤한 대비가 매력적이에요."
+    },
+    {
+      "recipeId": 8,
+      "drinkId": "11004",
+      "bitter": 2,
+      "source": "TheCocktailDB #11004 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 3,
+      "sour": 4,
+      "light": false,
+      "fizz": false,
+      "note": "레몬의 상큼함이 위스키의 묵직한 향을 감싸요."
+    },
+    {
+      "recipeId": 9,
+      "drinkId": "17207",
+      "bitter": 1,
+      "source": "TheCocktailDB #17207 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 5,
+      "sour": 2,
+      "light": false,
+      "fizz": false,
+      "note": "달콤한 파인애플과 코코넛이 크리미하게 섞여요."
+    },
+    {
+      "recipeId": 10,
+      "drinkId": "17196",
+      "bitter": 2,
+      "source": "TheCocktailDB #17196 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 3,
+      "sour": 4,
+      "light": true,
+      "fizz": false,
+      "note": "크랜베리와 라임이 가볍고 산뜻한 여운을 남겨요."
+    },
+    {
+      "recipeId": 11,
+      "drinkId": "local-highball",
+      "bitter": 2,
+      "source": "MixMatch",
+      "reviewed": "2026-12-22",
+      "sweet": 1,
+      "sour": 1,
+      "light": true,
+      "fizz": true,
+      "note": "단맛이 적고 탄산 사이로 은은한 오크 향이 올라와요."
+    },
+    {
+      "recipeId": 12,
+      "drinkId": "11006",
+      "bitter": 1,
+      "source": "TheCocktailDB #11006 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 2,
+      "sour": 4,
+      "light": true,
+      "fizz": false,
+      "note": "라임의 또렷한 신맛과 럼의 은은한 단맛을 느껴 보세요."
+    },
+    {
+      "recipeId": 13,
+      "drinkId": "12528",
+      "bitter": 2,
+      "source": "TheCocktailDB #12528 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 4,
+      "sour": 1,
+      "light": false,
+      "fizz": false,
+      "note": "커피와 크림이 층을 이루어 디저트처럼 부드러워요."
+    },
+    {
+      "recipeId": 14,
+      "drinkId": "12402",
+      "bitter": 2,
+      "source": "TheCocktailDB #12402 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 2,
+      "sour": 4,
+      "light": true,
+      "fizz": true,
+      "note": "레몬에이드처럼 새콤하고 끝맛이 가벼워요."
+    },
+    {
+      "recipeId": 15,
+      "drinkId": "17205",
+      "bitter": 1,
+      "source": "TheCocktailDB #17205 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 3,
+      "sour": 3,
+      "light": true,
+      "fizz": true,
+      "note": "산뜻한 오렌지 과즙과 고운 기포가 만나요."
+    },
+    {
+      "recipeId": 16,
+      "drinkId": "11001",
+      "bitter": 4,
+      "source": "TheCocktailDB #11001 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 2,
+      "sour": 1,
+      "light": false,
+      "fizz": false,
+      "note": "시럽이 위스키의 짙은 풍미를 둥글게 다듬어 줘요."
+    },
+    {
+      "recipeId": 17,
+      "drinkId": "11009",
+      "bitter": 2,
+      "source": "TheCocktailDB #11009 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 2,
+      "sour": 3,
+      "light": true,
+      "fizz": true,
+      "note": "라임의 산미에 진저에일의 알싸한 향이 따라와요."
+    },
+    {
+      "recipeId": 18,
+      "drinkId": "11008",
+      "bitter": 4,
+      "source": "TheCocktailDB #11008 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 2,
+      "sour": 1,
+      "light": false,
+      "fizz": false,
+      "note": "허브 향과 위스키의 긴 여운이 남아요."
+    },
+    {
+      "recipeId": 19,
+      "drinkId": "11288",
+      "bitter": 1,
+      "source": "TheCocktailDB #11288 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 4,
+      "sour": 2,
+      "light": true,
+      "fizz": true,
+      "note": "콜라의 단맛을 라임이 가볍게 잡아 줘요."
+    },
+    {
+      "recipeId": 20,
+      "drinkId": "17255",
+      "bitter": 2,
+      "source": "TheCocktailDB #17255 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 3,
+      "sour": 4,
+      "light": true,
+      "fizz": false,
+      "note": "진의 솔 향과 라임의 선명한 산미가 만나요."
+    },
+    {
+      "recipeId": 21,
+      "drinkId": "17197",
+      "bitter": 2,
+      "source": "TheCocktailDB #17197 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 3,
+      "sour": 3,
+      "light": true,
+      "fizz": true,
+      "note": "레몬과 섬세한 기포가 가볍게 퍼져요."
+    },
+    {
+      "recipeId": 22,
+      "drinkId": "13621",
+      "bitter": 1,
+      "source": "TheCocktailDB #13621 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 4,
+      "sour": 3,
+      "light": true,
+      "fizz": false,
+      "note": "오렌지 과즙과 석류 시럽이 달콤한 층을 만들어요."
+    },
+    {
+      "recipeId": 23,
+      "drinkId": "11202",
+      "bitter": 2,
+      "source": "TheCocktailDB #11202 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 3,
+      "sour": 5,
+      "light": true,
+      "fizz": false,
+      "note": "라임 껍질의 쌉쌀한 향과 과즙이 진하게 느껴져요."
+    },
+    {
+      "recipeId": 24,
+      "drinkId": "12196",
+      "bitter": 2,
+      "source": "TheCocktailDB #12196 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 3,
+      "sour": 4,
+      "light": false,
+      "fizz": false,
+      "note": "코냑의 깊은 과일 향에 레몬의 산미를 더해요."
+    },
+    {
+      "recipeId": 25,
+      "drinkId": "17195",
+      "bitter": 1,
+      "source": "TheCocktailDB #17195 · MixMatch 변형",
+      "reviewed": "2026-12-22",
+      "sweet": 4,
+      "sour": 2,
+      "light": true,
+      "fizz": true,
+      "note": "잘 익은 복숭아 향과 부드러운 기포가 어울려요."
+    }
+  ],
+  "makes": [],
+  "preferences": [
+    {
+      "id": 1,
       "sweet": 2,
       "sour": 4,
       "light": true,
       "fizz": true,
       "prefer": [],
-      "avoid": []
-    },
-    "favorites": []
-  },
-  "feedback": []
+      "avoid": [],
+      "bitter": 2,
+      "owned": [],
+      "onlyOwned": false
+    }
+  ],
+  "favorites": [],
+  "meta": {"version": 2}
 }

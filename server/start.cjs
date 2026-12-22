@@ -1,41 +1,76 @@
-// Single-person course demo. Serve the compiled Flutter app on the same origin.
-const path = require('node:path');
-const fs = require('node:fs');
-const json = require('json-server');
-function createApp(file = path.join(__dirname,'db.json')) {
-  if (!fs.existsSync(file)) fs.copyFileSync(path.join(__dirname,'db.seed.json'), file);
-  const app = json.create();
-  const web = path.resolve(__dirname,'../build/web');
+const path=require('node:path'),fs=require('node:fs');
+const json=require('json-server');
+const seed=require('./db.seed.json');
+const ids=new Set(seed.recipes.map(r=>r.id));
+const ingredients=new Set(seed.recipes.flatMap(r=>Object.keys(r.ingredients)));
+function prepare(file){
+  if(!fs.existsSync(file)) return fs.copyFileSync(path.join(__dirname,'db.seed.json'),file);
+  const old=JSON.parse(fs.readFileSync(file));
+  if(old.meta?.version===2)return;
+  if(!old.profile || !Array.isArray(old.feedback)) throw Error('Unknown db format');
+  fs.copyFileSync(file,file+'.v1-'+Date.now()+'.bak',fs.constants.COPYFILE_EXCL);
+  const upgraded={...seed,preferences:[{...seed.preferences[0],...old.profile.taste}],
+   favorites:old.profile.favorites.map((recipeId,i)=>({id:i+1,recipeId})),feedback:old.feedback};
+  fs.writeFileSync(file+'.tmp',JSON.stringify(upgraded,null,2));
+  fs.renameSync(file+'.tmp',file);
+}
+function validTaste(t){
+ return ['sweet','sour','bitter'].every(k=>Number.isInteger(t[k])&&t[k]>=1&&t[k]<=5)
+ && ['light','fizz'].every(k=>[true,false,null].includes(t[k]))
+ && ['prefer','avoid','owned'].every(k=>Array.isArray(t[k])&&t[k].every(x=>ingredients.has(x)))
+ && !t.prefer.some(x=>t.avoid.includes(x)) && typeof t.onlyOwned==='boolean' && (!t.onlyOwned||t.owned.length>0);
+}
+function createApp(file=path.join(__dirname,'db.json')){
+  prepare(file);
+  const app=json.create(),router=json.router(file);
   app.use((req,res,next)=>{
     res.set('X-App','MixMatch');
-    if (['http://localhost:4318','http://127.0.0.1:4318'].includes(req.headers.origin)) {
-      res.set('Access-Control-Allow-Origin',req.headers.origin);
+    const origin=req.headers.origin;
+    if(origin && ['http://localhost:4318','http://127.0.0.1:4318'].includes(origin)){
+      res.set('Access-Control-Allow-Origin',origin);
       res.set('Access-Control-Allow-Headers','Content-Type');
-      res.set('Access-Control-Allow-Methods','GET, PATCH, POST, OPTIONS');
-      if(req.method==='OPTIONS') return res.sendStatus(204);
-    }
+      res.set('Access-Control-Allow-Methods','GET, PATCH, POST, DELETE, OPTIONS');
+      if(req.method==='OPTIONS')return res.sendStatus(204);
+    }else if(origin && origin!=='http://'+req.headers.host && req.method!=='GET')return res.sendStatus(403);
     next();
   });
-  app.use(json.defaults({static:web, noCors:true, logger:require.main===module}));
+  app.use(json.defaults({static:path.resolve(__dirname,'../build/web'),noCors:true,logger:require.main===module}));
+  require('./catalog.cjs')(app);
   app.use(json.bodyParser);
-  app.use((req,res,next) => {
-    if (req.method === 'GET' && ['/recipes','/profile','/feedback'].includes(req.path)) {
-      res.set('Cache-Control','no-store');
-      return next();
-    }
-    if (!req.is('application/json')) return res.sendStatus(405);
-    if (req.method === 'PATCH' && req.path === '/profile' &&
-        Object.keys(req.body).every(k => ['taste','favorites'].includes(k))) return next();
-    if (req.method === 'POST' && req.path === '/feedback' &&
-        Number.isInteger(req.body.recipeId) && typeof req.body.memo==='string' &&
-        [...req.body.memo].length<=300 && ['너무 달아요','너무 셔요','딱 좋아요','아쉬워요'].includes(req.body.rating)) return next();
-    res.sendStatus(400);
+  app.use((req,res,next)=>{
+   res.set('Cache-Control','no-store');
+   const match=/^\/(recipes|flavorProfiles|preferences|favorites|feedback|makes)(?:\/(\d+))?$/.exec(req.path);
+   if(!match)return res.sendStatus(404);
+   const [,resource,num]=match, method=req.method;
+   if(method==='GET')return next();
+   if(method==='DELETE' && num && ['favorites','feedback','makes'].includes(resource))return next();
+   if(!req.is('application/json'))return res.sendStatus(415);
+   const patch=method==='PATCH'&&num, post=method==='POST'&&!num;
+   const existing=patch&&router.db.get(resource).find({id:Number(num)}).value();
+   if(patch&&!existing)return res.sendStatus(404);
+   const item={...existing,...req.body};
+   const keys=Object.keys(req.body);
+   const allowed=list=>keys.every(k=>list.includes(k));
+   if(resource==='preferences' && (patch||post) && allowed(['sweet','sour','bitter','light','fizz','prefer','avoid','owned','onlyOwned']) && validTaste(item))return next();
+   if(!ids.has(item.recipeId))return res.sendStatus(400);
+   if(resource==='favorites' && post && allowed(['recipeId'])){
+     if(router.db.get('favorites').find({recipeId:item.recipeId}).value())return res.sendStatus(409);
+     return next();
+   }
+   if(item.created!==undefined&&!Number.isFinite(Date.parse(item.created)))return res.sendStatus(400);
+   if(resource==='makes'&&post&&allowed(['recipeId','created'])&&item.created)return next();
+   if(resource==='feedback' && (post||patch) && allowed(patch?['memo','rating']:['recipeId','created','memo','rating']) &&
+     typeof item.memo==='string'&&[...new Intl.Segmenter().segment(item.memo)].length<=300&&
+     ['너무 달아요','너무 셔요','딱 좋아요','아쉬워요'].includes(item.rating)){
+     req.body.memo=item.memo.trim();return next();
+   }
+   res.sendStatus(400);
   });
-  app.use(json.router(file));
+  app.use(router);
   return app;
 }
-module.exports = createApp;
-if (require.main===module) {
-  const port=Number(process.env.PORT || 4317), host=process.env.HOST || '127.0.0.1';
-  createApp().listen(port,host,()=>console.log('MixMatch http://'+host+':'+port));
+module.exports=createApp;
+if(require.main===module){
+ const port=Number(process.env.PORT||4317),host=process.env.HOST||'127.0.0.1';
+ createApp().listen(port,host,()=>console.log('MixMatch http://'+host+':'+port));
 }

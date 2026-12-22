@@ -18,15 +18,24 @@ class Sandbox {
   bool fail = false;
   RecipeRepository repo() => RecipeRepository(
     base: 'http://local',
+    networkPhotos: false,
     client: MockClient((req) async {
-      final key = req.url.pathSegments.last;
+      final key = req.url.pathSegments.first;
       if (fail) {
         await Future<void>.delayed(const Duration(milliseconds: 600));
         return http.Response('offline', 503);
       }
       dynamic result = db[key];
       if (req.method == 'PATCH') {
+        result = result.firstWhere(
+          (j) => j['id'] == int.parse(req.url.pathSegments.last),
+        );
         result.addAll(jsonDecode(utf8.decode(req.bodyBytes)));
+      } else if (req.method == 'DELETE') {
+        result.removeWhere(
+          (j) => j['id'] == int.parse(req.url.pathSegments.last),
+        );
+        result = {};
       } else if (req.method == 'POST') {
         final row = jsonDecode(utf8.decode(req.bodyBytes));
         row['id'] = result.length + 1;
@@ -71,7 +80,7 @@ Future<void> start(WidgetTester t, Sandbox api, {double width = 390}) async {
 Future<void> shot(WidgetTester t, String name) async {
   if (!snapshots) return;
   await t.runAsync(() async {
-    for (final asset in ['hero', for (int i = 1; i <= 16; i++) '$i']) {
+    for (final asset in ['hero', for (int i = 1; i <= 25; i++) '$i']) {
       await precacheImage(
         AssetImage('assets/art/$asset.png'),
         t.element(find.byType(Scaffold).first),
@@ -115,12 +124,14 @@ void main() {
     await t.pumpAndSettle();
     await tap(t, '추천 보기');
     expect(find.text('모히토'), findsNothing);
-    expect(api.db['profile']['taste']['avoid'], ['민트']);
+    expect(api.db['preferences'].last['avoid'], ['민트']);
     await shot(t, '03-results');
     await tap(t, '팔로마');
     await shot(t, '04-detail');
     await tap(t, '저장하기');
-    expect(api.db['profile']['favorites'], [1]);
+    expect(api.db['favorites'].single['recipeId'], 1);
+    await tap(t, '제작 기록 추가');
+    expect(api.db['makes'].length, 1);
     await tap(t, '평가 쓰기');
     await tap(t, '평가 저장');
     expect(find.text('평가를 하나 골라 주세요.'), findsOneWidget);
@@ -133,8 +144,22 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('저장한 레시피 1'), findsOneWidget);
     await shot(t, '05-journal');
+    await tap(t, '제작 1');
+    expect(find.text('팔로마'), findsOneWidget);
+    await shot(t, '07-made');
     await tap(t, '평가 1');
     expect(find.textContaining('팔로마 · 딱 좋아요'), findsOneWidget);
+    await t.tap(find.byTooltip('기록 관리'));
+    await t.pumpAndSettle();
+    await tap(t, '평가 수정');
+    await tap(t, '너무 달아요');
+    await tap(t, '수정 저장');
+    expect(api.db['feedback'].single['rating'], '너무 달아요');
+    await t.tap(find.byTooltip('기록 관리'));
+    await t.pumpAndSettle();
+    await tap(t, '기록 삭제');
+    await tap(t, '삭제');
+    expect(api.db['feedback'], isEmpty);
     await tap(t, '다크패턴 예시');
     await tap(t, '미리 체크된 버전 보기');
     expect(
@@ -181,7 +206,7 @@ void main() {
     }
     await tap(t, '추천 보기');
     expect(find.textContaining('한쪽에서'), findsOneWidget);
-    expect(api.db['profile']['taste']['avoid'], isEmpty);
+    expect(api.db['preferences'].last['avoid'], isEmpty);
   });
   testWidgets(
     'rejected preference save is retriable without losing the draft',
@@ -196,7 +221,7 @@ void main() {
       expect(find.textContaining('입력은 유지'), findsOneWidget);
       api.fail = false;
       await tap(t, '추천 보기');
-      expect(api.db['profile']['taste']['light'], false);
+      expect(api.db['preferences'].last['light'], false);
       expect(find.text('추천 결과'), findsOneWidget);
     },
   );

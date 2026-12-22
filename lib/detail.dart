@@ -34,6 +34,7 @@ class Detail extends StatelessWidget {
                 for (final t in [
                   '단맛 ${r.sweet}/5',
                   '신맛 ${r.sour}/5',
+                  '쓴맛 ${r.bitter}/5',
                   r.light ? '산뜻함' : '진함',
                   r.fizz ? '탄산 있음' : '탄산 없음',
                 ])
@@ -46,12 +47,24 @@ class Detail extends StatelessWidget {
                       color: mint,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Text(t, style: font(13, 650)),
+                    child: Text(
+                      t,
+                      semanticsLabel: '풍미, $t',
+                      style: font(13, 650),
+                    ),
                   ),
               ],
             ),
             const SizedBox(height: 26),
             Text('재료  ·  1잔', style: font(19, 800)),
+            if (vm.taste.owned.isNotEmpty)
+              Text(
+                vm.taste.missing(r).isEmpty
+                    ? '재료가 모두 있어요'
+                    : '더 필요한 재료 · ${vm.taste.missing(r).join(", ")}',
+              ),
+            if (r.ingredients.keys.any(vm.taste.avoid.contains))
+              Text('내가 제외한 재료가 들어 있어요', style: font(15, 700, orange)),
             const SizedBox(height: 8),
             for (final entry in r.ingredients.entries)
               Padding(
@@ -83,6 +96,15 @@ class Detail extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 26),
+            Text(
+              '${r.source} · 풍미 태그는 MixMatch 추정값',
+              style: font(13, 550, muted),
+            ),
+            Text(
+              '자료 대조일 ${r.reviewed} · 실제 시음 검증 전',
+              style: font(13, 450, muted),
+            ),
+            if (r.hasPhoto) Original(r),
             Text(credit, style: font(12, 450, muted)),
           ],
         ),
@@ -94,12 +116,35 @@ class Detail extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (canOpenJournal && saved)
-                  TextButton.icon(
-                    onPressed: () => Navigator.pop(context, true),
-                    label: const Text('내 기록 보기'),
-                    icon: const Icon(Icons.bookmarks_outlined),
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    TextButton.icon(
+                      icon: const Icon(Icons.add_task, size: 18),
+                      label: const Text('제작 기록 추가'),
+                      onPressed: vm.saving
+                          ? null
+                          : () async {
+                              try {
+                                await vm.record(r.id);
+                                if (context.mounted) {
+                                  notice(context, '내 기록에 만든 날짜를 추가했어요.');
+                                }
+                              } catch (_) {
+                                if (context.mounted) {
+                                  notice(context, '저장하지 못했어요. 다시 시도해 주세요.');
+                                }
+                              }
+                            },
+                    ),
+                    if (canOpenJournal)
+                      TextButton.icon(
+                        onPressed: () => Navigator.pop(context, true),
+                        label: const Text('내 기록 보기'),
+                        icon: const Icon(Icons.bookmarks_outlined, size: 18),
+                      ),
+                  ],
+                ),
                 Row(
                   children: [
                     Expanded(
@@ -142,7 +187,8 @@ class Detail extends StatelessWidget {
 }
 
 class ReviewForm extends StatefulWidget {
-  const ReviewForm(this.r, {super.key});
+  const ReviewForm(this.r, {super.key, this.entry});
+  final Json? entry;
   final Recipe r;
   @override
   State<ReviewForm> createState() => _ReviewFormState();
@@ -150,8 +196,9 @@ class ReviewForm extends StatefulWidget {
 
 class _ReviewFormState extends State<ReviewForm> {
   final key = GlobalKey<FormState>();
-  final memo = TextEditingController();
-  String? rating, error;
+  late final memo = TextEditingController(text: widget.entry?['memo']);
+  late String? rating = widget.entry?['rating'];
+  String? error;
   @override
   void dispose() {
     memo.dispose();
@@ -165,6 +212,7 @@ class _ReviewFormState extends State<ReviewForm> {
         widget.r.id,
         rating!,
         memo.text,
+        editId: widget.entry?['id'],
       );
       if (mounted) {
         notice(context, '내 기록에 평가를 남겼어요.');
@@ -246,7 +294,11 @@ class _ReviewFormState extends State<ReviewForm> {
               ),
               if (error != null) Text(error!, style: font(14, 600, orange)),
               Primary(
-                busy ? '저장 중…' : '평가 저장',
+                busy
+                    ? '저장 중…'
+                    : widget.entry == null
+                    ? '평가 저장'
+                    : '수정 저장',
                 busy ? null : save,
                 icon: Icons.check_rounded,
               ),
@@ -256,4 +308,65 @@ class _ReviewFormState extends State<ReviewForm> {
       ),
     );
   }
+}
+
+class Original extends StatefulWidget {
+  const Original(this.recipe, {super.key});
+  final Recipe recipe;
+  @override
+  State<Original> createState() => _OriginalState();
+}
+
+class _OriginalState extends State<Original> {
+  Future<Json>? call;
+  void load() {
+    final task = context.read<MixMatchViewModel>().repo.original(
+      widget.recipe.drinkId,
+    );
+    setState(() {
+      call = task;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+    tilePadding: EdgeInsets.zero,
+    title: const Text('TheCocktailDB 원문 보기'),
+    subtitle: const Text('추천에는 위의 한국어 레시피만 사용해요. 원문 재료는 다를 수 있어요.'),
+    onExpansionChanged: (open) {
+      if (open && call == null) load();
+    },
+    children: [
+      if (call != null)
+        FutureBuilder(
+          future: call,
+          builder: (context, s) {
+            if (s.connectionState != ConnectionState.done) {
+              return const LinearProgressIndicator();
+            }
+            if (s.hasError) {
+              return TextButton(
+                onPressed: load,
+                child: const Text('원문 불러오기 실패 · 다시 시도'),
+              );
+            }
+            final d = s.requireData;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${d["name"]}  ·  ${d["glass"] ?? ""}',
+                  style: font(17, 750),
+                ),
+                for (final j in d['ingredients'])
+                  Text('${j["name"]}   ${j["amount"]}'),
+                const SizedBox(height: 8),
+                Text(d['steps'] ?? '—'),
+                const SizedBox(height: 16),
+              ],
+            );
+          },
+        ),
+    ],
+  );
 }

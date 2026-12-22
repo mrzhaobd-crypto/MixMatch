@@ -5,12 +5,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mixmatch/model.dart';
 
 void main() {
-  final rows =
-      jsonDecode(File('server/db.seed.json').readAsStringSync())['recipes']
-          as List;
-  final all = rows.map((r) => Recipe(r)).toList();
-  test('16개 레시피와 로컬 그림', () {
-    expect(all.map((r) => r.id).toSet().length, 16);
+  final db = jsonDecode(File('server/db.seed.json').readAsStringSync());
+  final all = <Recipe>[
+    for (final row in db['recipes'])
+      Recipe({
+        ...row,
+        ...db['flavorProfiles'].singleWhere(
+          (p) => p['drinkId'] == row['drinkId'],
+        ),
+      }),
+  ];
+  test('보유 재료만, 제외 우선, 쓴맛', () {
+    final t = Taste(onlyOwned: true, owned: all.first.ingredients.keys.toSet());
+    expect(t.rank(all).single.id, 1);
+    t.avoid.add('자몽');
+    expect(t.rank(all), isEmpty);
+    expect(Taste(bitter: 6).valid, false);
+    expect(Taste(bitter: 5).distance(all.first), 3);
+    expect(Taste.from(t.toJson()).onlyOwned, true);
+  });
+  test('25개 레시피와 로컬 그림', () {
+    expect(all.map((r) => r.id).toSet().length, 25);
     for (final r in all) {
       expect(File(r.art).existsSync(), true);
       expect(r.steps, isNotEmpty);

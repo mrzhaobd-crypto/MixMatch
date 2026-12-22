@@ -4,6 +4,11 @@ class Recipe {
   Recipe(Json row)
     : id = row['id'],
       name = row['name'],
+      drinkId = row['drinkId'],
+      source = row['source'],
+      reviewed = row['reviewed'],
+      hasPhoto = row['photo'] != null,
+      bitter = row['bitter'],
       en = row['en'],
       base = row['base'],
       sweet = row['sweet'],
@@ -13,13 +18,17 @@ class Recipe {
       note = row['note'],
       ingredients = Map<String, String>.from(row['ingredients']),
       steps = List<String>.from(row['steps']);
-  final int id, sweet, sour;
+  final int id, sweet, sour, bitter;
+  final String drinkId, source, reviewed;
+  final bool hasPhoto;
   final String name, en, base, note;
   final bool light, fizz;
   final Map<String, String> ingredients;
   final List<String> steps;
   String get tag => [
-    if (sweet >= 4)
+    if (bitter >= 4)
+      '쌉쌀한'
+    else if (sweet >= 4)
       '달콤한'
     else if (sour >= 4)
       '새콤한'
@@ -42,18 +51,26 @@ class Taste {
   Taste({
     this.sweet = 2,
     this.sour = 4,
+    this.bitter = 2,
+    this.onlyOwned = false,
+    Set<String>? owned,
     this.light = true,
     this.fizz = true,
     Set<String>? prefer,
     Set<String>? avoid,
-  }) : prefer = prefer ?? {},
+  }) : owned = owned ?? {},
+       prefer = prefer ?? {},
        avoid = avoid ?? {};
-  int sweet, sour;
+  int sweet, sour, bitter;
+  bool onlyOwned;
   bool? light, fizz;
-  final Set<String> prefer, avoid;
+  final Set<String> prefer, avoid, owned;
   factory Taste.from(Json j) => Taste(
     sweet: j['sweet'],
     sour: j['sour'],
+    bitter: j['bitter'] ?? 2,
+    owned: Set.from(j['owned'] ?? []),
+    onlyOwned: j['onlyOwned'] ?? false,
     light: j['light'],
     fizz: j['fizz'],
     prefer: Set.from(j['prefer']),
@@ -62,6 +79,9 @@ class Taste {
   Json toJson() => {
     'sweet': sweet,
     'sour': sour,
+    'bitter': bitter,
+    'owned': owned.toList(),
+    'onlyOwned': onlyOwned,
     'light': light,
     'fizz': fizz,
     'prefer': prefer.toList(),
@@ -73,21 +93,38 @@ class Taste {
       sweet <= 5 &&
       sour >= 1 &&
       sour <= 5 &&
+      bitter >= 1 &&
+      bitter <= 5 &&
+      (!onlyOwned || owned.isNotEmpty) &&
       prefer.intersection(avoid).isEmpty;
   int distance(Recipe r) =>
       (r.sweet - sweet).abs() +
       (r.sour - sour).abs() +
+      (r.bitter - bitter).abs() +
       (light != null && light != r.light ? 1 : 0) +
       (fizz != null && fizz != r.fizz ? 1 : 0);
+  List<String> missing(Recipe r) =>
+      r.ingredients.keys.where((i) => !owned.contains(i)).toList();
   int liked(Recipe r) => r.ingredients.keys.where(prefer.contains).length;
   List<Recipe> rank(Iterable<Recipe> all) {
     if (!valid) throw ArgumentError('선호 재료와 제외 재료를 확인해 주세요.');
-    return all.where((r) => !r.ingredients.keys.any(avoid.contains)).toList()
+    return all
+        .where(
+          (r) =>
+              !r.ingredients.keys.any(avoid.contains) &&
+              (!onlyOwned || missing(r).isEmpty),
+        )
+        .toList()
       ..sort((a, b) {
         final d = distance(a).compareTo(distance(b));
         if (d != 0) return d;
         final p = liked(b).compareTo(liked(a));
-        return p != 0 ? p : a.id.compareTo(b.id);
+        if (p != 0) return p;
+        if (owned.isNotEmpty) {
+          final m = missing(a).length.compareTo(missing(b).length);
+          if (m != 0) return m;
+        }
+        return a.id.compareTo(b.id);
       });
   }
 
@@ -102,10 +139,13 @@ class Taste {
     }
 
     if (r.sweet == sweet && r.sour == sour) {
-      yes.add('단맛·신맛 일치');
+      yes.add(r.bitter == bitter ? '단맛·신맛·쓴맛 일치' : '단맛·신맛 일치');
     } else {
       scale('단맛', r.sweet - sweet);
       scale('신맛', r.sour - sour);
+    }
+    if (r.sweet != sweet || r.sour != sour || r.bitter != bitter) {
+      scale('쓴맛', r.bitter - bitter);
     }
     if (light != null) {
       (r.light == light ? yes : no).add(r.light ? '산뜻한 질감' : '진한 질감');

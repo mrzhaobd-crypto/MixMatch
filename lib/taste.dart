@@ -53,13 +53,16 @@ class _TastePageState extends State<TastePage> {
           Text('$v / 5', style: font(15, 800, pine)),
         ],
       ),
-      Slider(
-        value: v.toDouble(),
-        min: 1,
-        max: 5,
-        divisions: 4,
-        semanticFormatterCallback: (n) => '$label ${n.toInt()}단계',
-        onChanged: (n) => setState(() => change(n.toInt())),
+      Semantics(
+        label: label,
+        child: Slider(
+          value: v.toDouble(),
+          min: 1,
+          max: 5,
+          divisions: 4,
+          semanticFormatterCallback: (n) => '$label ${n.toInt()}단계',
+          onChanged: (n) => setState(() => change(n.toInt())),
+        ),
       ),
     ],
   );
@@ -79,7 +82,12 @@ class _TastePageState extends State<TastePage> {
         spacing: 7,
         children: [
           for (final (k, v) in [(a, true), (b, false), ('상관없음', null)])
-            ChipChoice(k, value == v, () => setState(() => update(v))),
+            ChipChoice(
+              k,
+              value == v,
+              () => setState(() => update(v)),
+              group: label,
+            ),
         ],
       ),
     ],
@@ -99,12 +107,19 @@ class _TastePageState extends State<TastePage> {
         spacing: 6,
         children: [
           for (final item in options)
-            ChipChoice(item, picked.contains(item), () {
-              setState(() {
-                if (!picked.add(item)) picked.remove(item);
-              });
-              key.currentState?.validate();
-            }, exclude: exclude),
+            ChipChoice(
+              item,
+              picked.contains(item),
+              () {
+                setState(() {
+                  if (!picked.add(item)) picked.remove(item);
+                  if (draft.owned.isEmpty) draft.onlyOwned = false;
+                });
+                key.currentState?.validate();
+              },
+              exclude: exclude,
+              group: label,
+            ),
         ],
       ),
     ],
@@ -159,6 +174,7 @@ class _TastePageState extends State<TastePage> {
                                   fizz: null,
                                   sweet: 3,
                                   sour: 3,
+                                  bitter: 3,
                                 );
                                 error = null;
                               });
@@ -175,6 +191,7 @@ class _TastePageState extends State<TastePage> {
                       const SizedBox(height: 20),
                       scale('단맛', draft.sweet, (v) => draft.sweet = v),
                       scale('신맛', draft.sour, (v) => draft.sour = v),
+                      scale('쓴맛', draft.bitter, (v) => draft.bitter = v),
                       choice(
                         '질감',
                         draft.light,
@@ -191,6 +208,37 @@ class _TastePageState extends State<TastePage> {
                       ),
                       const SizedBox(height: 16),
                       const Divider(color: edge),
+                      ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        title: Text(
+                          '보유 재료 · ${draft.owned.length}',
+                          style: font(16, 750),
+                        ),
+                        subtitle: Text(
+                          draft.onlyOwned
+                              ? '가진 재료로만 추천'
+                              : '선택 사항 · 재료가 적게 부족한 순으로 동점 정렬',
+                          style: font(13, 500, muted),
+                        ),
+                        children: [
+                          ingredients(
+                            '가지고 있는 재료',
+                            items.toList(),
+                            draft.owned,
+                            false,
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('가진 재료로만 추천'),
+                            value: draft.onlyOwned,
+                            onChanged: draft.owned.isEmpty
+                                ? null
+                                : (v) => setState(() => draft.onlyOwned = v),
+                          ),
+                        ],
+                      ),
                       ingredients('선호 재료', list, draft.prefer, false),
                       ingredients('제외 재료', list, draft.avoid, true),
                       FormField<bool>(
@@ -272,7 +320,7 @@ class _ResultsState extends State<Results> {
             return Message(
               icon: Icons.filter_alt_off_outlined,
               title: '조건에 맞는 칵테일이 없어요',
-              body: '제외한 재료를 다시 확인해 보세요.',
+              body: '제외 재료나 보유 재료 조건을 바꿔 보세요.',
               action: '조건 다시 고르기',
               onTap: edit,
             );
@@ -287,6 +335,8 @@ class _ResultsState extends State<Results> {
                 [
                   '단맛 ${t.sweet}',
                   '신맛 ${t.sour}',
+                  '쓴맛 ${t.bitter}',
+                  if (t.onlyOwned) '보유 재료만',
                   if (t.light != null) t.light! ? '산뜻함' : '진함',
                   if (t.fizz != null) t.fizz! ? '탄산 있음' : '탄산 없음',
                   if (t.avoid.isNotEmpty) '${t.avoid.join(", ")} 제외',
@@ -349,6 +399,16 @@ class _ResultsState extends State<Results> {
                   ],
                 ),
                 const SizedBox(height: 12),
+                if (t.owned.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: Text(
+                      t.missing(r).isEmpty
+                          ? '재료가 모두 있어요'
+                          : '더 필요한 재료 · ${t.missing(r).join(", ")}',
+                      style: font(14, 650, pine),
+                    ),
+                  ),
                 if (reason.match.isNotEmpty)
                   Text('잘 맞아요   ${reason.match}', style: font(14, 650, pine)),
                 if (reason.difference.isNotEmpty)

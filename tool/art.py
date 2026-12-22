@@ -63,6 +63,7 @@ def drink(i,kind,top,btm,garnish):
     </g><ellipse cx="200" cy="{y}" rx="{w/2}" ry="11" fill="none" stroke="#ffffee" stroke-width="5"/>'''
     return s
 spec=['tall ffb383 f14c4c pink','tall e9f6a4 aac64d mint','coupe 885337 351c18 coffee','bowl ffb026 f14518 orange','tall f6ffd3 93cebe lime','low f4752c 9e1522 orange','coupe f6f6ad b8d86b lime','low f8ce60 d8791a cherry','tall fbf4bf ebbb56 pine','v fc879b c7194c lime','tall fdeba5 e58922 lemon','coupe f5fbd6 d2df8b lime','low d59d68 4e2b1f foam','tall fff5a0 d0d53f lemon','flute ffea71 fb8621 orange','low da7431 7d2913 cherry']
+spec += ['tall fce2a6 b17124 lime','v c43b20 6e1720 cherry','tall a05023 482416 lime','coupe dbefbe 9ecf63 lime','flute f8f5b6 c8ad42 lemon','tall f8b738 df2537 orange','low d3e768 61ad54 lime','coupe fbb353 af470b lemon','flute ffda9c e48552 orange']
 for i,item in enumerate(spec,1):
     glass=drink(i,*item.split())
     art=glass+star(67,209,.8,'fffefa')+star(320,256,.55,'fffefa')

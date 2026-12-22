@@ -14,7 +14,7 @@ class JournalPage extends StatefulWidget {
 }
 
 class _JournalPageState extends State<JournalPage> {
-  bool reviews = false;
+  int tab = 0;
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<MixMatchViewModel>(), t = vm.taste;
@@ -52,6 +52,8 @@ class _JournalPageState extends State<JournalPage> {
                 [
                   '단맛 ${t.sweet}',
                   '신맛 ${t.sour}',
+                  '쓴맛 ${t.bitter}',
+                  if (t.owned.isNotEmpty) '보유 ${t.owned.length}개',
                   if (t.light != null) t.light! ? '산뜻함' : '진함',
                   if (t.fizz != null) t.fizz! ? '탄산 있음' : '탄산 없음',
                   if (t.prefer.isNotEmpty) '${t.prefer.join(", ")} 선호',
@@ -65,52 +67,53 @@ class _JournalPageState extends State<JournalPage> {
           ),
           const SizedBox(height: 20),
           Wrap(
-            spacing: 9,
+            spacing: 6,
             children: [
-              ChipChoice(
+              for (final (i, name) in [
                 '저장한 레시피 ${saved.length}',
-                !reviews,
-                () => setState(() => reviews = false),
-              ),
-              ChipChoice(
                 '평가 ${vm.feedback.length}',
-                reviews,
-                () => setState(() => reviews = true),
-              ),
+                '제작 ${vm.makes.length}',
+              ].indexed)
+                ChipChoice(name, tab == i, () => setState(() => tab = i)),
             ],
           ),
           const SizedBox(height: 16),
-          if (reviews ? vm.feedback.isEmpty : saved.isEmpty)
+          if ([saved.length, vm.feedback.length, vm.makes.length][tab] == 0)
             Message(
-              icon: reviews
-                  ? Icons.rate_review_outlined
-                  : Icons.bookmarks_outlined,
-              title: reviews ? '아직 평가가 없어요' : '아직 저장한 레시피가 없어요',
-              body: reviews
-                  ? '레시피에서 맛에 대한 평가를 남겨 보세요.'
-                  : '마음에 드는 레시피의 책갈피를 눌러 보세요.',
+              icon: [
+                Icons.bookmarks_outlined,
+                Icons.rate_review_outlined,
+                Icons.local_bar,
+              ][tab],
+              title: ['아직 저장한 레시피가 없어요', '아직 평가가 없어요', '아직 만든 기록이 없어요'][tab],
+              body: [
+                '마음에 드는 레시피의 책갈피를 눌러 보세요.',
+                '레시피에서 평가를 작성해 보세요.',
+                '레시피에서 제작 기록 추가를 눌러 보세요.',
+              ][tab],
               action: '칵테일 둘러보기',
               onTap: widget.explore,
             )
-          else if (!reviews)
+          else if (tab == 0)
             RecipeGrid(saved, 'saved')
           else
-            for (final j in vm.feedback.reversed)
+            for (final j in (tab == 1 ? vm.feedback : vm.makes).reversed)
               if (byId[j['recipeId']] case final r?)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Material(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(18),
                     child: ListTile(
-                      onTap: () => go(context, Detail(r, 'review-${j["id"]}')),
-                      contentPadding: const EdgeInsets.all(12),
+                      onTap: () =>
+                          go(context, Detail(r, 'item-$tab-${j["id"]}')),
+                      contentPadding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
                       leading: SizedBox.square(
                         dimension: 56,
-                        child: Art(r, hero: 'review-${j["id"]}', radius: 13),
+                        child: Art(r, hero: 'item-$tab-${j["id"]}', radius: 13),
                       ),
                       title: Text(
-                        '${r.name} · ${j["rating"]}',
+                        tab == 1 ? '${r.name} · ${j["rating"]}' : r.name,
                         style: font(16, 750),
                       ),
                       subtitle: Text(
@@ -124,7 +127,60 @@ class _JournalPageState extends State<JournalPage> {
                         ].join('\n'),
                         style: font(14, 500, muted),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: PopupMenuButton<String>(
+                        enabled: !vm.saving,
+                        tooltip: '기록 관리',
+                        itemBuilder: (_) => [
+                          if (tab == 1)
+                            const PopupMenuItem(
+                              value: 'edit',
+                              child: Text('평가 수정'),
+                            ),
+                          const PopupMenuItem(
+                            value: 'delete',
+                            child: Text('기록 삭제'),
+                          ),
+                        ],
+                        onSelected: (v) async {
+                          if (v == 'edit') {
+                            await showModalBottomSheet<void>(
+                              context: context,
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              builder: (_) => ReviewForm(r, entry: j),
+                            );
+                            return;
+                          }
+                          final make = tab == 2;
+                          final yes = await showDialog<bool>(
+                            context: context,
+                            builder: (c) => AlertDialog(
+                              title: Text(
+                                '${r.name} ${make ? "제작 기록" : "평가"} 삭제',
+                              ),
+                              content: const Text('삭제하면 복원할 수 없어요.'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(c, false),
+                                  child: const Text('취소'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(c, true),
+                                  child: const Text('삭제'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (yes != true || !context.mounted) return;
+                          try {
+                            await vm.removeEntry(j['id'], isMake: make);
+                          } catch (_) {
+                            if (context.mounted) {
+                              notice(context, '삭제하지 못했어요. 다시 시도해 주세요.');
+                            }
+                          }
+                        },
+                      ),
                     ),
                   ),
                 ),

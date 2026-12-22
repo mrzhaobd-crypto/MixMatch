@@ -1,10 +1,26 @@
 GET recipes 200
-GET profile 200
-PATCH profile 200
+GET flavorProfiles 200
+GET preferences 200
+GET favorites 200
+PATCH preferences/1 400
+PATCH preferences/1 400
+PATCH preferences/1 200
+DELETE favorites/1 200
+POST favorites 201
+POST favorites 409
+POST feedback 400
+POST feedback 400
 POST feedback 201
-GET profile 200
+PATCH feedback/2 200
+DELETE feedback/1 200
+POST makes 201
+GET preferences 200
+GET favorites 200
 GET feedback 200
-✔ isolated session: GET catalog, PATCH favorite, POST review and restart (453.904125ms)
+GET makes 200
+DELETE makes/1 200
+GET makes 200
+✔ private test DB: migration, validation, CRUD and restart (252.869333ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -12,4 +28,4 @@ GET feedback 200
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1909.156125
+ℹ duration_ms 544.997292

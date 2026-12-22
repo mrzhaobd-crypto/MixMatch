@@ -15,10 +15,14 @@ String get serverBase {
 }
 
 class RecipeRepository {
-  RecipeRepository({http.Client? client, String? base})
-    : client = client ?? http.Client(),
-      base = base ?? serverBase;
+  RecipeRepository({
+    http.Client? client,
+    String? base,
+    this.networkPhotos = true,
+  }) : client = client ?? http.Client(),
+       base = base ?? serverBase;
   final http.Client client;
+  final bool networkPhotos;
   final String base;
   Future<dynamic> request(
     String path, {
@@ -37,40 +41,63 @@ class RecipeRepository {
     if (res.statusCode < 200 || res.statusCode > 299) {
       throw Exception('HTTP ${res.statusCode}');
     }
-    return jsonDecode(utf8.decode(res.bodyBytes));
+    return res.bodyBytes.isEmpty
+        ? null
+        : jsonDecode(utf8.decode(res.bodyBytes));
   }
 
-  Future<List<Recipe>> recipes() async => [
-    for (final j in await request('recipes') as List) Recipe(j),
-  ];
-  Future<Json> profile() async => await request('profile');
-  Future<List<Json>> feedback() async =>
-      List<Json>.from(await request('feedback'));
-  Future<Json> patch(Json data) async =>
-      await request('profile', method: 'PATCH', data: data);
-  Future<Json> review(Json data) async =>
-      await request('feedback', method: 'POST', data: data);
+  Future<List<Json>> rows(String table) async =>
+      List<Json>.from(await request(table));
+  Future<List<Recipe>> recipes() async {
+    final groups = await Future.wait([rows('recipes'), rows('flavorProfiles')]);
+    final tags = {for (final p in groups.last) p['drinkId']: p};
+    return [
+      for (final row in groups.first)
+        Recipe({...row, ...tags[row['drinkId']]!}),
+    ];
+  }
+
+  Future<Json> original(String id) async => await request('catalog/$id');
+  Future<List<String>> search(String q) async => List<String>.from(
+    await request('catalog/search?q=${Uri.encodeQueryComponent(q)}'),
+  );
+  Future<Json> write(String path, Json values, {bool patch = false}) async =>
+      await request(path, method: patch ? 'PATCH' : 'POST', data: values);
+  Future<void> remove(String table, int id) async {
+    await request('$table/$id', method: 'DELETE');
+  }
 }
 
 class MixMatchViewModel extends ChangeNotifier {
   MixMatchViewModel(this.repo);
   final RecipeRepository repo;
   List<Recipe> catalog = [];
-  Set<int> favorites = {};
-  List<Json> feedback = [];
+  List<Json> _bookmarks = [], feedback = [], makes = [];
+  Set<int> get favorites =>
+      _bookmarks.map((row) => row['recipeId'] as int).toSet();
+  int? _profileId;
   Taste taste = Taste();
   bool saving = false;
+  bool photos = true;
+  void switchPhotos() {
+    photos = !photos;
+    notifyListeners();
+  }
+
   Future<List<Recipe>> load() async {
     final data = await Future.wait<dynamic>([
       repo.recipes(),
-      repo.profile(),
-      repo.feedback(),
+      repo.rows('preferences'),
+      repo.rows('favorites'),
+      repo.rows('feedback'),
+      repo.rows('makes'),
     ]);
-    final profile = data[1] as Json;
-    final loadedTaste = Taste.from(profile['taste']);
-    favorites = Set<int>.from(profile['favorites']);
-    taste = loadedTaste;
-    feedback = data[2];
+    final profile = (data[1] as List<Json>).lastOrNull;
+    _profileId = profile?['id'];
+    taste = profile == null ? Taste() : Taste.from(profile);
+    _bookmarks = data[2];
+    feedback = data[3];
+    makes = data[4];
     catalog = data[0];
     notifyListeners();
     return catalog;
@@ -92,24 +119,49 @@ class MixMatchViewModel extends ChangeNotifier {
 
   Future<void> saveTaste(Taste next) => _write(() async {
     if (!next.valid) throw ArgumentError();
-    final result = await repo.patch({'taste': next.toJson()});
-    taste = Taste.from(result['taste']);
+
+    final id = _profileId;
+    final row = await repo.write(
+      id == null ? 'preferences' : 'preferences/$id',
+      next.toJson(),
+      patch: id != null,
+    );
+    _profileId = row['id'];
+    taste = Taste.from(row);
   });
   Future<void> toggle(int id) => _write(() async {
-    final next = {...favorites};
-    if (!next.add(id)) next.remove(id);
-    final result = await repo.patch({'favorites': next.toList()});
-    favorites = Set.from(result['favorites']);
+    final existing = _bookmarks
+        .where((row) => row['recipeId'] == id)
+        .firstOrNull;
+    if (existing == null) {
+      _bookmarks.add(await repo.write('favorites', {'recipeId': id}));
+    } else {
+      await repo.remove('favorites', existing['id']);
+      _bookmarks.remove(existing);
+    }
   });
-  Future<void> addReview(int id, String rating, String memo) =>
+  Json _entry(int id) => {
+    'recipeId': id,
+    'created': DateTime.now().toUtc().toIso8601String(),
+  };
+  Future<void> record(int id) => _write(() async {
+    makes.add(await repo.write('makes', _entry(id)));
+  });
+  Future<void> removeEntry(int id, {required bool isMake}) => _write(() async {
+    await repo.remove(isMake ? 'makes' : 'feedback', id);
+    (isMake ? makes : feedback).removeWhere((j) => j['id'] == id);
+  });
+  Future<void> addReview(int id, String rating, String memo, {int? editId}) =>
       _write(() async {
-        final result = await repo.review({
-          'recipeId': id,
-          'rating': rating,
-          'memo': memo.trim(),
-          'created': DateTime.now().toUtc().toIso8601String(),
-        });
-        feedback = [...feedback, result];
+        final values = {'rating': rating, 'memo': memo.trim()};
+        if (editId == null) {
+          feedback.add(
+            await repo.write('feedback', {..._entry(id), ...values}),
+          );
+        } else {
+          final row = await repo.write('feedback/$editId', values, patch: true);
+          feedback[feedback.indexWhere((j) => j['id'] == editId)] = row;
+        }
       });
   @override
   void dispose() {
