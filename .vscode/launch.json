@@ -1,0 +1,12 @@
+{
+  "version":"0.2.0",
+  "configurations":[
+    {
+      "name":"MixMatch · Chrome + json-server",
+      "type":"dart","request":"launch","deviceId":"chrome",
+      "program":"lib/main.dart",
+      "toolArgs":["--web-port=4318","--no-web-resources-cdn","--dart-define=API_BASE=http://127.0.0.1:4317"],
+      "preLaunchTask":"MixMatch server"
+    }
+  ]
+}

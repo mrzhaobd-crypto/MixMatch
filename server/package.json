@@ -1,0 +1,5 @@
+{
+  "name":"mixmatch-server","version":"1.0.0","private":true,
+  "scripts":{"start":"node start.cjs","test":"node --test check.cjs"},
+  "dependencies":{"json-server":"0.17.4"}
+}

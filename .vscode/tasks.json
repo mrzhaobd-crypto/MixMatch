@@ -1,0 +1,11 @@
+{
+  "version":"2.0.0",
+  "tasks":[{
+    "label":"MixMatch server","type":"process","command":"node",
+    "args":["${workspaceFolder}/server/launch.cjs"],
+    "isBackground":true,
+    "options":{"env":{"PATH":"/Applications/Codex.app/Contents/Resources:${env:PATH}"}},
+    "problemMatcher":{"owner":"mixmatch","pattern":{"regexp":"^(ERROR): (.*)$","message":2},
+      "background":{"activeOnStart":true,"beginsPattern":"Starting MixMatch","endsPattern":"MixMatch ready"}}
+  }]
+}
