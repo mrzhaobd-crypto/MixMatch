@@ -157,10 +157,10 @@ class BannerArt extends StatelessWidget {
           alignment: Alignment.centerLeft,
           children: [
             Positioned(
-              right: wide ? 22 : -20,
+              right: wide ? 22 : -12,
               top: 0,
               bottom: 0,
-              width: wide ? box.maxWidth * .44 : box.maxWidth * .56,
+              width: wide ? box.maxWidth * .44 : box.maxWidth * .514,
               child: Stack(
                 alignment: Alignment.center,
                 children: [

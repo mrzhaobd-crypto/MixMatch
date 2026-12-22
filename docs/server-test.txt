@@ -1,0 +1,15 @@
+GET recipes 200
+GET profile 200
+PATCH profile 200
+POST feedback 201
+GET profile 200
+GET feedback 200
+✔ isolated session: GET catalog, PATCH favorite, POST review and restart (453.904125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1909.156125

@@ -49,9 +49,9 @@ class _ShellState extends State<Shell> {
           if (s.connectionState != ConnectionState.done) return const Waiting();
           if (s.hasError) {
             return Failure(
-              retry: () => setState(
-                () => loading = context.read<MixMatchViewModel>().load(),
-              ),
+              retry: () => setState(() {
+                loading = context.read<MixMatchViewModel>().load();
+              }),
             );
           }
           final pages = [

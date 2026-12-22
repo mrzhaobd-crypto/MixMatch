@@ -1,0 +1,217 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:mixmatch/data.dart';
+import 'package:mixmatch/design.dart';
+import 'package:mixmatch/main.dart';
+import 'package:mixmatch/model.dart';
+
+class Sandbox {
+  final Json db = jsonDecode(File('server/db.seed.json').readAsStringSync());
+  bool fail = false;
+  RecipeRepository repo() => RecipeRepository(
+    base: 'http://local',
+    client: MockClient((req) async {
+      final key = req.url.pathSegments.last;
+      if (fail) {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        return http.Response('offline', 503);
+      }
+      dynamic result = db[key];
+      if (req.method == 'PATCH') {
+        result.addAll(jsonDecode(utf8.decode(req.bodyBytes)));
+      } else if (req.method == 'POST') {
+        final row = jsonDecode(utf8.decode(req.bodyBytes));
+        row['id'] = result.length + 1;
+        result.add(row);
+        result = row;
+      }
+      return http.Response.bytes(utf8.encode(jsonEncode(result)), 200);
+    }),
+  );
+}
+
+const snapshots = bool.fromEnvironment('CAPTURE');
+final frame = GlobalKey();
+Future<void> start(WidgetTester t, Sandbox api, {double width = 390}) async {
+  t.view.devicePixelRatio = 1;
+  t.view.physicalSize = Size(width, 844);
+  addTearDown(t.view.reset);
+  {
+    await t.runAsync(() async {
+      for (final (family, path) in [
+        ('Noto', 'assets/fonts/NotoSansKR-VF.ttf'),
+        ('Brand', 'assets/fonts/Brand.ttf'),
+        if (snapshots)
+          ('MaterialIcons', 'build/web/assets/fonts/MaterialIcons-Regular.otf'),
+      ]) {
+        final loader = FontLoader(family)
+          ..addFont(
+            Future.value(ByteData.sublistView(File(path).readAsBytesSync())),
+          );
+        await loader.load();
+      }
+    });
+  }
+  await t.pumpWidget(
+    RepaintBoundary(
+      key: frame,
+      child: MixMatch(repository: api.repo()),
+    ),
+  );
+}
+
+Future<void> shot(WidgetTester t, String name) async {
+  if (!snapshots) return;
+  await t.runAsync(() async {
+    for (final asset in ['hero', for (int i = 1; i <= 16; i++) '$i']) {
+      await precacheImage(
+        AssetImage('assets/art/$asset.png'),
+        t.element(find.byType(Scaffold).first),
+      );
+    }
+  });
+  await t.pump();
+  await t.runAsync(() async {
+    final boundary =
+        frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await boundary.toImage(pixelRatio: 2);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    File('docs/screenshots/$name.png')
+        .writeAsBytesSync(bytes!.buffer.asUint8List());
+    image.dispose();
+  });
+}
+
+Future<void> tap(WidgetTester t, String label) async {
+  final target = find.text(label).first;
+  await t.ensureVisible(target);
+  await t.pumpAndSettle();
+  await t.tap(target);
+  await t.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('five screens, save, form, review, history and consent example', (
+    t,
+  ) async {
+    final api = Sandbox();
+    await start(t, api);
+    await t.pumpAndSettle();
+    expect(find.text('팔로마'), findsOneWidget);
+    await shot(t, '01-home');
+    await tap(t, '취향으로 찾기');
+    await shot(t, '02-taste');
+    await t.ensureVisible(find.text('민트').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('민트').last);
+    await t.pumpAndSettle();
+    await tap(t, '추천 보기');
+    expect(find.text('모히토'), findsNothing);
+    expect(api.db['profile']['taste']['avoid'], ['민트']);
+    await shot(t, '03-results');
+    await tap(t, '팔로마');
+    await shot(t, '04-detail');
+    await tap(t, '저장하기');
+    expect(api.db['profile']['favorites'], [1]);
+    await tap(t, '평가 쓰기');
+    await tap(t, '평가 저장');
+    expect(find.text('평가를 하나 골라 주세요.'), findsOneWidget);
+    await tap(t, '딱 좋아요');
+    await t.enterText(find.byType(TextFormField), '   ');
+    await tap(t, '평가 저장');
+    expect(api.db['feedback'].single['memo'], '');
+    await tap(t, '내 기록 보기');
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    expect(find.text('저장한 레시피 1'), findsOneWidget);
+    await shot(t, '05-journal');
+    await tap(t, '평가 1');
+    expect(find.textContaining('팔로마 · 딱 좋아요'), findsOneWidget);
+    await tap(t, '다크패턴 예시');
+    await tap(t, '미리 체크된 버전 보기');
+    expect(
+      t.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
+      true,
+    );
+    await shot(t, '06-ethics');
+  });
+  testWidgets('loading, network failure, retry and empty recommendations', (
+    t,
+  ) async {
+    final api = Sandbox()..fail = true;
+    await start(t, api);
+    expect(find.byType(Waiting), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 330));
+    await shot(t, 'loading');
+    await t.pumpAndSettle();
+    expect(find.byType(Failure), findsOneWidget);
+    await shot(t, 'error');
+    api.fail = false;
+    await tap(t, '다시 시도');
+    await tap(t, '취향 추천');
+    api.db['recipes'] = [];
+    await tap(t, '추천 보기');
+    expect(find.text('조건에 맞는 칵테일이 없어요'), findsOneWidget);
+    await shot(t, 'empty');
+  });
+  testWidgets('small screen, reduce motion and conflicting ingredients', (
+    t,
+  ) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final api = Sandbox();
+    await start(t, api, width: 340);
+    await t.pumpAndSettle();
+    expect(find.byType(Hero), findsNothing);
+    await tap(t, '취향 추천');
+    for (final f in [find.text('민트').first, find.text('민트').last]) {
+      await t.ensureVisible(f);
+      await t.pumpAndSettle();
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+    await tap(t, '추천 보기');
+    expect(find.textContaining('한쪽에서'), findsOneWidget);
+    expect(api.db['profile']['taste']['avoid'], isEmpty);
+  });
+  testWidgets(
+    'rejected preference save is retriable without losing the draft',
+    (t) async {
+      final api = Sandbox();
+      await start(t, api);
+      await t.pumpAndSettle();
+      await tap(t, '취향 추천');
+      await tap(t, '진하게');
+      api.fail = true;
+      await tap(t, '추천 보기');
+      expect(find.textContaining('입력은 유지'), findsOneWidget);
+      api.fail = false;
+      await tap(t, '추천 보기');
+      expect(api.db['profile']['taste']['light'], false);
+      expect(find.text('추천 결과'), findsOneWidget);
+    },
+  );
+  test('error does not change favorites, retry persists on reload', () async {
+    final api = Sandbox();
+    final vm = MixMatchViewModel(api.repo());
+    await vm.load();
+    api.fail = true;
+    await expectLater(vm.toggle(3), throwsException);
+    expect(vm.favorites, isEmpty);
+    expect(vm.saving, isFalse);
+    api.fail = false;
+    await vm.toggle(3);
+    await vm.load();
+    expect(vm.favorites, {3});
+    vm.dispose();
+  });
+}

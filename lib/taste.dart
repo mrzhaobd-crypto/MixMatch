@@ -261,7 +261,11 @@ class _ResultsState extends State<Results> {
         builder: (context, s) {
           if (s.connectionState != ConnectionState.done) return const Waiting();
           if (s.hasError) {
-            return Failure(retry: () => setState(() => future = fetch()));
+            return Failure(
+              retry: () => setState(() {
+                future = fetch();
+              }),
+            );
           }
           final recipes = s.requireData;
           if (recipes.isEmpty) {

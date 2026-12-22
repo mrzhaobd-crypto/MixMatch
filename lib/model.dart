@@ -101,8 +101,12 @@ class Taste {
       }
     }
 
-    scale('단맛', r.sweet - sweet);
-    scale('신맛', r.sour - sour);
+    if (r.sweet == sweet && r.sour == sour) {
+      yes.add('단맛·신맛 일치');
+    } else {
+      scale('단맛', r.sweet - sweet);
+      scale('신맛', r.sour - sour);
+    }
     if (light != null) {
       (r.light == light ? yes : no).add(r.light ? '산뜻한 질감' : '진한 질감');
     }
