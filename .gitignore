@@ -56,3 +56,4 @@ server/db.json
 
 server/db.json*
 server/phone-*.json*
+server/.native-route

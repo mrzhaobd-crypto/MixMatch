@@ -43,3 +43,14 @@ test('private test DB: migration, validation, CRUD and restart',async t=>{
  const make=(await send('makes'))[0];assert.equal(make.recipeId,3);
  await send('makes/'+make.id,'DELETE');assert.deepEqual(await send('makes'),[]);
 });
+test('QR pairing rejects unpaired addresses and grants only the first phone',()=>{
+ const pair=require('./phone.cjs')((req,res)=>res.writeHead(200),'single');
+ const visit=(ip,url)=>{
+   let status;
+   pair({socket:{remoteAddress:ip},url},{setHeader(){},writeHead(n){status=n},end(){}});
+   return status;
+ };
+ assert.equal(visit('a','/recipes'),403);assert.equal(visit('a','/join/single'),303);
+ assert.equal(visit('b','/join/single'),403);assert.equal(visit('b','/recipes'),403);
+ assert.equal(visit('a','/recipes'),200);
+});

@@ -1,0 +1,7 @@
+MixMatch · 2026-12-23 KST
+Xcode 27.2 · iPhone 16 Pro Max · iOS 27.2.1
+설치 후 devicectl device info apps에서 앱 하나만 조회한 결과. 개인 식별자는 제외했다.
+MixMatch   dev.mixmatch.gai3008.mixmatch2026   2.0.0   1
+codesign --verify --deep --strict   PASS
+설치 후 앱과 프로파일의 App ID, 팀, 등록 기기 일치 확인.
+초기 실행은 iOS의 Security 응답으로 차단됐다. 개발자 신뢰와 네트워크 허용 후 실행은 별도 확인이 필요하다.

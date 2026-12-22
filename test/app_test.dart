@@ -225,6 +225,33 @@ void main() {
       expect(find.text('추천 결과'), findsOneWidget);
     },
   );
+  testWidgets(
+    'owned ingredients filter on phone, then remove a making record',
+    (t) async {
+      final api = Sandbox();
+      await start(t, api);
+      await t.pumpAndSettle();
+      await tap(t, '취향 추천');
+      await tap(t, '보유 재료 · 0');
+      for (final name in ['진', '라임', '토닉워터']) {
+        await tap(t, name);
+      }
+      await tap(t, '가진 재료로만 추천');
+      await tap(t, '추천 보기');
+      expect(api.db['preferences'].last['onlyOwned'], true);
+      expect(find.text('진 토닉'), findsOneWidget);
+      expect(find.text('팔로마'), findsNothing);
+      await tap(t, '진 토닉');
+      await tap(t, '제작 기록 추가');
+      await tap(t, '내 기록 보기');
+      await tap(t, '제작 1');
+      await t.tap(find.byTooltip('기록 관리'));
+      await t.pumpAndSettle();
+      await tap(t, '기록 삭제');
+      await tap(t, '삭제');
+      expect(api.db['makes'], isEmpty);
+    },
+  );
   test('error does not change favorites, retry persists on reload', () async {
     final api = Sandbox();
     final vm = MixMatchViewModel(api.repo());

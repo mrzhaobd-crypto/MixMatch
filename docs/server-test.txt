@@ -20,12 +20,13 @@ GET feedback 200
 GET makes 200
 DELETE makes/1 200
 GET makes 200
-✔ private test DB: migration, validation, CRUD and restart (252.869333ms)
-ℹ tests 1
+✔ private test DB: migration, validation, CRUD and restart (315.309375ms)
+✔ QR pairing rejects unpaired addresses and grants only the first phone (3.247ms)
+ℹ tests 2
 ℹ suites 0
-ℹ pass 1
+ℹ pass 2
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 544.997292
+ℹ duration_ms 562.870666

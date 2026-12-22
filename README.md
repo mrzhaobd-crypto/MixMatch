@@ -2,12 +2,14 @@
 
 ## 1. 앱 소개
 
-MixMatch는 칵테일을 즐기는 성인이 원하는 단맛과 신맛, 질감, 탄산을 고르고 16가지 레시피를 비교하는 개인용 Flutter 앱이다. 피하고 싶은 재료가 들어간 음료는 먼저 제외한다. 추천 카드에서 입맛에 맞는 부분과 예상과 다를 수 있는 부분을 확인하고 레시피를 저장할 수 있다. 직접 만들어 본 뒤 평가와 메모를 남기고 다음 탐색에 사용할 조건을 스스로 수정한다. 예상 풍미는 실측값이 아니다.
+MixMatch는 칵테일을 즐기는 성인이 원하는 단맛과 신맛, 쓴맛, 질감, 탄산을 고르고 25가지 레시피를 비교하는 개인용 Flutter 앱이다. 피하고 싶은 재료가 들어간 음료는 먼저 제외하고 보유 재료로만 만들 수 있는지 확인한다. 추천 카드에서 입맛에 맞는 부분과 예상과 다를 수 있는 부분을 확인하고 레시피를 저장할 수 있다. 직접 만들어 본 뒤 제작 일시, 평가와 메모를 남기고 다음 탐색에 사용할 조건을 스스로 수정한다. 예상 풍미는 실측값이 아니다.
+
+<img src="docs/screenshots/ios-simulator.png" width="220" alt="iPhone 16 Pro 시뮬레이터의 MixMatch"/> <img src="docs/screenshots/02-taste.png" width="220" alt="취향 설정 테스트"/> <img src="docs/screenshots/03-results.png" width="220" alt="추천 테스트"/>
 
 ## 2. 문제와 목적
 
 고객 여정의 저점은 바에서 주문한 음료를 처음 맛본 순간 기대와 실제 질감이 다름을 깨닫는 상황이다. 기획자가 설정한 가설로, 인터뷰 인용이 아니다.
-검증 목표는 성인 사용자 2~3명이 3분 안에 조건을 설정하고 추천 근거를 설명한 뒤 저장하는 것이다. 실측 결과는 아직 없다. [기획](docs/goal.md) · [확장](docs/menu.md)
+검증 목표는 성인 사용자 5명 중 4명이 3분 안에 조건을 설정하고 추천 근거를 설명한 뒤 저장하는 것이다. 실측 결과는 아직 없다. [기획](docs/goal.md) · [확장](docs/menu.md)
 
 ## 3. 사용 기술
 
@@ -18,7 +20,7 @@ MixMatch는 칵테일을 즐기는 성인이 원하는 단맛과 신맛, 질감,
 | Form | lib/taste.dart · 재료 충돌과 1~5단계 범위 검사. lib/detail.dart · 평가 필수, 메모 공백 제거와 최대 300자. |
 | FutureBuilder | lib/main.dart와 lib/taste.dart · 로딩, 오류 및 재시도, 빈 결과, 정상 데이터. |
 | Provider | lib/data.dart · MixMatchViewModel이 취향, 저장 목록과 평가를 공유한다. |
-| json-server | server/start.cjs · GET /recipes, GET·PATCH /profile, GET·POST /feedback. |
+| json-server | server/start.cjs · GET /recipes 및 /flavorProfiles, GET·POST·PATCH /preferences, GET·POST·DELETE /favorites 및 /makes, GET·POST·PATCH·DELETE /feedback. |
 | Hero | lib/design.dart · 선택한 잔의 그림이 상세까지 이어져 어떤 레시피를 열었는지 알 수 있다. 동작 줄이기를 켜면 Hero와 페이지 전환 효과를 생략한다. |
 
 ## 4. 설계와 구현
@@ -41,13 +43,14 @@ flowchart TB
 flowchart LR
   A[취향 설정] --> B{재료 충돌}
   B -->|있음| A
-  B -->|없음| C[PATCH /profile]
+  B -->|없음| C[PATCH /preferences/1]
   C --> D[GET /recipes]
   D --> E[Recipe 변환]
   E --> F[재료 제외와 거리 계산]
   F --> G[추천 최대 5개]
   G --> H[상세]
-  H -->|저장| I[PATCH /profile]
+  H -->|제작| M[POST /makes] --> K
+  H -->|저장| I[POST /favorites]
   H -->|평가| J[POST /feedback]
   I --> K[Provider 갱신]
   J --> K
@@ -57,16 +60,25 @@ flowchart LR
 | 화면 | 입력과 결과 |
 |---|---|
 | 탐색 | 이름이나 재료 검색, 베이스와 풍미 분류, 취향으로 찾기 |
-| 취향 | 단맛, 신맛, 질감, 탄산, 선호·제외 재료 선택 |
+| 취향 | 단맛, 신맛, 쓴맛, 질감, 탄산, 선호·제외·보유 재료 선택 |
 | 추천 | 맞는 점과 다른 점을 확인하고 조건 수정 |
 | 상세 | 1잔 분량과 제조법 확인, 저장 및 평가 |
 | 내 기록 | 저장 목록과 평가를 확인한 뒤 취향 수정 |
 
-취향 거리 = 단맛 차이의 절댓값 + 신맛 차이의 절댓값 + 선택한 질감과 다르면 1 + 선택한 탄산과 다르면 1.
-동점이면 선호 재료를 더 많이 포함한 칵테일, 이후에는 ID가 작은 순서다. 취향은 자동 학습하지 않는다.
+취향 거리 = 단맛 차이의 절댓값 + 신맛 차이의 절댓값 + 쓴맛 차이의 절댓값 + 선택한 질감과 다르면 1 + 선택한 탄산과 다르면 1.
+동점이면 선호 재료를 더 많이 포함한 칵테일, 부족한 재료가 적은 순서(보유 재료 입력 시), ID가 작은 순서로 정렬한다. 취향은 자동 학습하지 않는다.
 
-저장 버튼 추적은 lib/detail.dart → lib/design.dart의 favorite → lib/data.dart의 toggle → patch 순서다.
-성공 응답의 favorites만 반영하고 서버 오류가 나면 기존 선택을 보존한다. VS Code의 서버 터미널에서 요청을 확인할 수 있다.
+저장 버튼 추적은 lib/detail.dart → lib/design.dart의 favorite → lib/data.dart의 toggle → write 또는 remove 순서다.
+성공 응답을 받은 뒤에만 변경을 반영하고 서버 오류가 나면 기존 선택을 보존한다. VS Code의 서버 터미널에서 요청을 확인할 수 있다.
+
+### 데이터 출처
+
+[TheCocktailDB](https://www.thecocktaildb.com/api.php)의 교육용 검색, 원문 조회와 사진을 server/catalog.cjs에서 중계한다.
+앱의 검색 아이콘 → 영문명 입력 → 온라인 검색을 누르면 search.php 결과에서 선정한 ID만 표시한다. 상세에서 원문 보기를 펼치면 lookup.php로 확인할 수 있다.
+한국어 재료·분량은 MixMatch 변형이며 추천, 제외 및 보유 재료 판단은 이 버전을 기준으로 한다. 동일한 이름의 원문이라도 구성이 다를 수 있다.
+원문이 없는 위스키 하이볼은 자체 레시피와 그림만 제공한다. 나머지 24개는 사진 요청 실패 시 그림으로 대체한다. 홈 팔레트 아이콘으로 전체 그림 모드를 선택할 수 있다.
+
+풍미는 맛의 강도를 1(약함)~5(강함)로 추정한 수치다. 예를 들어 쓴맛은 과일 위주 1, 껍질·허브의 약한 여운 2, 토닉 3, 커피나 비터가 뚜렷하면 4, 캄파리의 쓴맛이 지배적이면 5로 정했다. 자료 대조일은 원문 ID와 샘플 정보를 확인한 날짜이며 관능검사 결과는 없다.
 
 ## 5. 검증과 고찰
 
@@ -104,17 +116,20 @@ node server/start.cjs
 | iOS 시뮬레이터 | http://127.0.0.1:4317 |
 | 실기기 | 신뢰할 수 있는 개인 Wi-Fi에서만 서버를 별도로 실행해 Mac의 로컬 IP 지정 |
 
-실기기 예시에서는 아래 주소를 Mac의 실제 IP로 바꾼다. Android SDK 또는 Xcode와 서명이 필요하다.
-기본 서버는 로컬 전용이다. 아래처럼 별도 포트를 사용하면 같은 네트워크에서 데이터에 접근할 수 있으므로 시연 후 종료한다.
+### Mac에서 시연
 
-```sh
-HOST=0.0.0.0 PORT=4320 node server/start.cjs
-# 다른 터미널
-flutter run --dart-define=API_BASE=http://192.168.0.10:4320
-```
+- MixMatch.command는 빌드된 웹과 로컬 DB를 연다.
+- MixMatch-iPhone.command는 개인 Wi-Fi에서 2시간 동안 iPhone Safari용 QR을 연다. 첫 접속 IP만 허용한다. 앱 설치와 다르다.
+- MixMatch-Native.command는 서명한 iPhone 앱 전용 API를 연다. 빌드한 Mac과 같은 Wi-Fi와 같은 IP가 필요하다. 로컬 네트워크 사용을 허용한다.
+- 웹, QR용 웹, 네이티브 기기는 서로 다른 테스트 DB를 사용한다. 필요할 때만 실행하며 시연이 끝나면 터미널에서 Control+C로 종료한다. 개인 정보나 민감한 메모를 저장하지 않는다.
+- 서버 테스트는 `node --test server/check.cjs`, 외부 데이터 연동 확인은 `node server/live.cjs`로 실행한다.
 
 ## 7. 참고 자료와 AI 사용 기록
 
 - [Flutter](https://docs.flutter.dev/) · [Provider](https://pub.dev/packages/provider) · [json-server](https://github.com/typicode/json-server/tree/v0.17.4) · [수업 템플릿](https://github.com/hongsw/gai3008-final-starter)에서 실행 방식과 의존성 잠금 파일 참고.
 - Fraunces 및 Noto Sans KR은 assets/fonts의 OFL 라이선스를 따른다. 삽화 소스는 tool/art.py에 있다. PNG는 앱에 포함되어 별도 생성할 필요가 없다.
-- Codex가 구현, 테스트, 샘플 레시피와 풍미 설명, 일러스트 코드 및 문서 초안을 작성했다. 직접 계산하는 거리 규칙을 채택했고 평가 이력을 별도 POST로 분리했다. 실시간 외부 API와 근거 없는 일치율 표시는 제외했다. 앱 자체는 AI를 호출하지 않는다. 개발별 기록은 각 커밋 말미에 있다.
+- Codex가 구현, 테스트, 샘플 레시피와 풍미 설명, 일러스트 코드 및 문서 초안을 작성했다. 직접 계산하는 거리 규칙을 채택했고 평가 이력을 별도 POST로 분리했다. 원문·사진은 외부 API, 추천은 별도 기준으로 분리했다. 근거 없는 일치율 표시는 제외했다. 앱 자체는 AI를 호출하지 않는다. 개발별 기록은 각 커밋 말미에 있다.
+
+[가상 스토어](docs/store.png) · [실기기 설치 확인](docs/ios-install.txt) · [익명 관찰 양식](docs/user-test.md) · [中文启动说明](docs/如何运行.md)
+
+의존성 테스트와 웹 빌드는 `./tool/check.sh`로 실행하고, 화면 캡처 후 `flutter test tool/store_page.dart`로 스토어 시안을 재생성한다.
