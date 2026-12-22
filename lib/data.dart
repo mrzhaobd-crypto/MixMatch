@@ -34,8 +34,9 @@ class RecipeRepository {
         .send(req)
         .then(http.Response.fromStream)
         .timeout(const Duration(seconds: 7));
-    if (res.statusCode < 200 || res.statusCode > 299)
+    if (res.statusCode < 200 || res.statusCode > 299) {
       throw Exception('HTTP ${res.statusCode}');
+    }
     return jsonDecode(utf8.decode(res.bodyBytes));
   }
 

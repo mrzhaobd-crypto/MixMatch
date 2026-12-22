@@ -103,10 +103,12 @@ class Taste {
 
     scale('단맛', r.sweet - sweet);
     scale('신맛', r.sour - sour);
-    if (light != null)
+    if (light != null) {
       (r.light == light ? yes : no).add(r.light ? '산뜻한 질감' : '진한 질감');
-    if (fizz != null)
+    }
+    if (fizz != null) {
       (r.fizz == fizz ? yes : no).add(r.fizz ? '탄산 있음' : '탄산 없음');
+    }
     for (final i in prefer.where(r.ingredients.containsKey)) {
       yes.add('$i 포함');
     }
