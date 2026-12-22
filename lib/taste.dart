@@ -305,7 +305,7 @@ class Results extends StatefulWidget {
 class _ResultsState extends State<Results> {
   Future<List<Recipe>> fetch() =>
       context.read<MixMatchViewModel>().recommendations(widget.taste);
-  late Future<List<Recipe>> future = fetch();
+  Future<List<Recipe>>? future;
   void edit() => Navigator.pop(context);
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -315,13 +315,14 @@ class _ResultsState extends State<Results> {
     ),
     body: Bound(
       child: FutureBuilder(
-        future: future,
+        future: future ??= fetch(),
         builder: (context, s) {
           if (s.connectionState != ConnectionState.done) return const Waiting();
           if (s.hasError) {
             return Failure(
+              error: s.error,
               retry: () => setState(() {
-                future = fetch();
+                future = null;
               }),
             );
           }
@@ -357,7 +358,7 @@ class _ResultsState extends State<Results> {
               const SizedBox(height: 22),
               for (final r in recipes.take(5)) result(r, t),
               Text(
-                '조건에 가까운 최대 5잔을 보여 드려요. 풍미는 레시피에 따른 예상이에요.',
+                '조건에 가까운 최대 5잔을 보여 드려요. 풍미는 레시피에 따른 예상이에요.\n$credit',
                 style: font(13, 450, muted),
               ),
             ],
@@ -452,8 +453,8 @@ class IngredientSheet extends StatefulWidget {
 }
 
 class _IngredientSheetState extends State<IngredientSheet> {
-  late final repo = context.read<MixMatchViewModel>().repo;
-  late Future<List<Json>> lookup = repo.glossary();
+  late final vm = context.read<MixMatchViewModel>();
+  Future<List<Json>>? lookup;
   @override
   Widget build(BuildContext context) => SafeArea(
     child: Column(
@@ -476,7 +477,7 @@ class _IngredientSheetState extends State<IngredientSheet> {
         ),
         Expanded(
           child: FutureBuilder(
-            future: lookup,
+            future: lookup ??= vm.glossary(),
             builder: (context, s) {
               if (s.connectionState != ConnectionState.done) {
                 return const Waiting();
@@ -485,7 +486,7 @@ class _IngredientSheetState extends State<IngredientSheet> {
                 return Center(
                   child: TextButton(
                     onPressed: () => setState(() {
-                      lookup = repo.glossary();
+                      lookup = null;
                     }),
                     child: const Text('재료 조회 실패 · 다시 시도'),
                   ),

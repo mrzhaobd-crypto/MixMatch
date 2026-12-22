@@ -320,14 +320,11 @@ class Original extends StatefulWidget {
 
 class _OriginalState extends State<Original> {
   Future<Json?>? call;
-  void load() {
-    final task = context.read<MixMatchViewModel>().repo.original(
-      widget.recipe.drinkId,
-    );
-    setState(() {
-      call = task;
-    });
-  }
+  bool requested = false;
+  void load() => setState(() {
+    requested = true;
+    call = null;
+  });
 
   @override
   Widget build(BuildContext context) => ExpansionTile(
@@ -338,9 +335,11 @@ class _OriginalState extends State<Original> {
       if (open && call == null) load();
     },
     children: [
-      if (call != null)
+      if (requested)
         FutureBuilder(
-          future: call,
+          future: call ??= context.read<MixMatchViewModel>().original(
+            widget.recipe.drinkId,
+          ),
           builder: (context, s) {
             if (s.connectionState != ConnectionState.done) {
               return const LinearProgressIndicator();

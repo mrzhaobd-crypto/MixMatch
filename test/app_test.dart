@@ -16,12 +16,13 @@ import 'package:mixmatch/model.dart';
 class Sandbox {
   final Json db = jsonDecode(File('server/db.seed.json').readAsStringSync());
   bool fail = false;
+  String? failedRead;
   RecipeRepository repo() => RecipeRepository(
     base: 'http://local',
     networkPhotos: false,
     client: MockClient((req) async {
       final key = req.url.pathSegments.first;
-      if (fail) {
+      if (fail || (key == failedRead && req.method == 'GET')) {
         await Future<void>.delayed(const Duration(milliseconds: 600));
         return http.Response('offline', 503);
       }
@@ -135,6 +136,7 @@ void main() {
     await tap(t, '평가 쓰기');
     await tap(t, '평가 저장');
     expect(find.text('평가를 하나 골라 주세요.'), findsOneWidget);
+    await shot(t, 'form');
     await tap(t, '딱 좋아요');
     await t.enterText(find.byType(TextFormField), '   ');
     await tap(t, '평가 저장');
@@ -149,12 +151,14 @@ void main() {
     await shot(t, '07-made');
     await tap(t, '평가 1');
     expect(find.textContaining('팔로마 · 딱 좋아요'), findsOneWidget);
+    await shot(t, 'feedback-added');
     await t.tap(find.byTooltip('기록 관리'));
     await t.pumpAndSettle();
     await tap(t, '평가 수정');
     await tap(t, '너무 달아요');
     await tap(t, '수정 저장');
     expect(api.db['feedback'].single['rating'], '너무 달아요');
+    await shot(t, 'review-changed');
     await t.tap(find.byTooltip('기록 관리'));
     await t.pumpAndSettle();
     await tap(t, '기록 삭제');
@@ -206,6 +210,7 @@ void main() {
     }
     await tap(t, '추천 보기');
     expect(find.textContaining('한쪽에서'), findsOneWidget);
+    await shot(t, 'conflict');
     expect(api.db['preferences'].last['avoid'], isEmpty);
   });
   testWidgets(
@@ -299,4 +304,138 @@ void main() {
       expect(find.textContaining('원문을 찾을 수 없어요'), findsOneWidget);
     },
   );
+  testWidgets('changing sweetness from a review keeps records and exclusions', (
+    t,
+  ) async {
+    final api = Sandbox();
+    await start(t, api);
+    await t.pumpAndSettle();
+    await tap(t, '취향으로 찾기');
+    final mint = find.text('민트').last;
+    await t.ensureVisible(mint);
+    await t.pumpAndSettle();
+    await t.tap(mint);
+    await t.pumpAndSettle();
+    await tap(t, '추천 보기');
+    expect(find.byType(Hero), findsWidgets);
+    await tap(t, '팔로마');
+    await tap(t, '저장하기');
+    await tap(t, '평가 쓰기');
+    await tap(t, '너무 달아요');
+    await tap(t, '평가 저장');
+    await tap(t, '내 기록 보기');
+    await tap(t, '평가 1');
+    expect(find.textContaining('팔로마 · 너무 달아요'), findsOneWidget);
+    await tap(t, '내 취향 수정');
+    final slider = find.byType(Slider).first;
+    await t.ensureVisible(slider);
+    await t.pumpAndSettle();
+    expect(t.widget<Slider>(slider).value, 2);
+    await t.tapAt(
+      t.getTopLeft(slider) + Offset(24, t.getSize(slider).height / 2),
+    );
+    await t.pumpAndSettle();
+    await tap(t, '추천 보기');
+    expect(find.textContaining('단맛 1  ·  신맛'), findsOneWidget);
+    expect(find.text('모히토'), findsNothing);
+    expect(api.db['preferences'].last['sweet'], 1);
+    expect(api.db['feedback'].single['rating'], '너무 달아요');
+    expect(api.db['favorites'].single['recipeId'], 1);
+    await shot(t, 'preference-changed');
+  });
+  testWidgets('honest default, preselection and return without writing data', (
+    t,
+  ) async {
+    final api = Sandbox();
+    final before = jsonEncode(api.db);
+    await start(t, api);
+    await t.pumpAndSettle();
+    await tap(t, '내 기록');
+    await tap(t, '다크패턴 예시');
+    bool? checked() =>
+        t.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value;
+    expect(checked(), false);
+    await shot(t, 'honest');
+    await tap(t, '미리 체크된 버전 보기');
+    expect(checked(), true);
+    await tap(t, '미리 체크된 버전 보기');
+    expect(checked(), false);
+    expect(jsonEncode(api.db), before);
+  });
+  testWidgets('one results page covers loading, error, retry, empty and data', (
+    t,
+  ) async {
+    final api = Sandbox();
+    await start(t, api);
+    await t.pumpAndSettle();
+    await tap(t, '취향 추천');
+    api.failedRead = 'recipes';
+    await t.tap(find.text('추천 보기'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 420));
+    expect(find.byType(Waiting), findsOneWidget);
+    await shot(t, 'results-loading');
+    await t.pumpAndSettle();
+    expect(find.byType(Failure), findsOneWidget);
+    await shot(t, 'results-error');
+    api.failedRead = null;
+    final recipes = api.db['recipes'];
+    api.db['recipes'] = [];
+    await tap(t, '다시 시도');
+    expect(find.text('조건에 맞는 칵테일이 없어요'), findsOneWidget);
+    await tap(t, '조건 다시 고르기');
+    api.db['recipes'] = recipes;
+    await tap(t, '추천 보기');
+    expect(find.text('팔로마'), findsOneWidget);
+  });
+  testWidgets(
+    'empty catalog and invalid profile are recoverable and distinct',
+    (t) async {
+      final api = Sandbox();
+      final rows = api.db['recipes'];
+      api.db['recipes'] = [];
+      await start(t, api);
+      await t.pumpAndSettle();
+      expect(find.text('아직 등록된 레시피가 없어요'), findsOneWidget);
+      api.db['recipes'] = rows;
+      final profile = api.db['flavorProfiles'].removeLast();
+      await tap(t, '다시 불러오기');
+      expect(find.text('레시피 정보를 확인할 수 없어요'), findsOneWidget);
+      api.db['flavorProfiles'].add(profile);
+      await tap(t, '다시 시도');
+      expect(find.text('팔로마'), findsOneWidget);
+    },
+  );
+  test(
+    'duplicate identifiers and invalid scales cannot reach the ranking',
+    () async {
+      final api = Sandbox();
+      final repo = api.repo();
+      addTearDown(repo.close);
+      final rows = api.db['flavorProfiles'] as List;
+      rows.add(rows.first);
+      await expectLater(repo.recipes(), throwsFormatException);
+      rows.removeLast();
+      rows.first['bitter'] = 0;
+      await expectLater(repo.recipes(), throwsFormatException);
+    },
+  );
+  testWidgets('a failed review keeps the memo and retries exactly once', (
+    t,
+  ) async {
+    final api = Sandbox();
+    await start(t, api);
+    await t.pumpAndSettle();
+    await tap(t, '팔로마');
+    await tap(t, '평가 쓰기');
+    await tap(t, '딱 좋아요');
+    await t.enterText(find.byType(TextFormField), '  라임 향  ');
+    api.fail = true;
+    await tap(t, '평가 저장');
+    expect(api.db['feedback'], isEmpty);
+    expect(find.textContaining('라임 향'), findsOneWidget);
+    api.fail = false;
+    await tap(t, '평가 저장');
+    expect(api.db['feedback'].single['memo'], '라임 향');
+  });
 }

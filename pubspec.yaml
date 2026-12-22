@@ -1,7 +1,7 @@
 name: mixmatch
 description: MixMatch — 취향으로 찾는 칵테일 레시피
 publish_to: none
-version: 2.0.0+3
+version: 2.0.0+4
 environment:
   sdk: ^3.13.0
 dependencies:

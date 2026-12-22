@@ -106,6 +106,7 @@ class Taste {
   List<String> missing(Recipe r) =>
       r.ingredients.keys.where((i) => !owned.contains(i)).toList();
   int liked(Recipe r) => r.ingredients.keys.where(prefer.contains).length;
+  // 제외 재료를 먼저 걸러 낸다. 취향 거리 동점일 때만 선호·보유 재료로 비교한다.
   List<Recipe> rank(Iterable<Recipe> all) {
     if (!valid) throw ArgumentError('선호 재료와 제외 재료를 확인해 주세요.');
     return all

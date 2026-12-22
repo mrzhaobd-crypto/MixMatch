@@ -37,20 +37,32 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int tab = 0;
-  late Future<List<Recipe>> loading = context.read<MixMatchViewModel>().load();
+  Future<List<Recipe>>? loading;
   void select(int i) => setState(() => tab = i);
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       bottom: false,
       child: FutureBuilder(
-        future: loading,
+        future: loading ??= context.read<MixMatchViewModel>().load(),
         builder: (context, s) {
           if (s.connectionState != ConnectionState.done) return const Waiting();
           if (s.hasError) {
             return Failure(
+              error: s.error,
               retry: () => setState(() {
-                loading = context.read<MixMatchViewModel>().load();
+                loading = null;
+              }),
+            );
+          }
+          if (s.requireData.isEmpty) {
+            return Message(
+              icon: Icons.local_bar_outlined,
+              title: '아직 등록된 레시피가 없어요',
+              body: '레시피가 추가되면 다시 불러와 주세요.',
+              action: '다시 불러오기',
+              onTap: () => setState(() {
+                loading = null;
               }),
             );
           }

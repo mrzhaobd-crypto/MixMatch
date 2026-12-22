@@ -131,13 +131,16 @@ class Waiting extends StatelessWidget {
 }
 
 class Failure extends StatelessWidget {
-  const Failure({super.key, required this.retry});
+  const Failure({super.key, required this.retry, this.error});
   final VoidCallback retry;
+  final Object? error;
   @override
   Widget build(BuildContext context) => Message(
     icon: Icons.cloud_off_rounded,
-    title: '서버에 연결할 수 없어요',
-    body: '서버와 네트워크를 확인한 뒤 다시 시도해 주세요.',
+    title: error is FormatException ? '레시피 정보를 확인할 수 없어요' : '서버에 연결할 수 없어요',
+    body: error is FormatException
+        ? '서버의 레시피와 풍미 정보가 올바른지 확인한 뒤 다시 시도해 주세요.'
+        : '서버와 네트워크를 확인한 뒤 다시 시도해 주세요.',
     action: '다시 시도',
     onTap: retry,
   );
@@ -200,15 +203,15 @@ class Art extends StatelessWidget {
       ),
     );
     final vm = context.watch<MixMatchViewModel>();
-    final usePhoto = r.hasPhoto && vm.photos && vm.repo.networkPhotos;
+    final photoUrl = vm.photoUrl(r);
     final picture = Semantics(
       image: true,
       label: '${r.name} 음료',
-      child: usePhoto
+      child: photoUrl != null
           ? ClipRRect(
               borderRadius: BorderRadius.circular(radius),
               child: Image.network(
-                '${vm.repo.base}/photo/${r.drinkId}',
+                photoUrl,
                 fit: BoxFit.cover,
                 excludeFromSemantics: true,
                 frameBuilder: (_, child, frame, _) =>
@@ -218,6 +221,7 @@ class Art extends StatelessWidget {
             )
           : illustration,
     );
+    // 같은 잔을 따라가며 상세 화면에서 선택한 음료를 알아볼 수 있다. 동작 줄이기에서는 생략한다.
     if (hero == null || MediaQuery.disableAnimationsOf(context)) return picture;
     return Hero(tag: hero!, child: picture);
   }
@@ -319,4 +323,4 @@ class Primary extends StatelessWidget {
   );
 }
 
-const credit = '성인용 · 사진 TheCocktailDB · AI 보조 삽화와 설명';
+const credit = '성인용 · 사진 TheCocktailDB · AI 생성 삽화·설명';

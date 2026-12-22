@@ -15,11 +15,11 @@ MixMatch는 칵테일을 즐기는 성인이 원하는 단맛과 신맛, 쓴맛,
 
 | 기술 | 실제 코드와 책임 |
 |---|---|
-| Future, async/await | lib/data.dart · RecipeRepository가 UTF-8 JSON을 읽고 HTTP 상태와 시간 초과를 검사한다. |
+| Future, async/await | [lib/data/recipe_repository.dart](lib/data/recipe_repository.dart) · RecipeRepository가 UTF-8 JSON을 읽고 HTTP 상태와 시간 초과를 검사한다. |
 | StatelessWidget / StatefulWidget | lib/home.dart · RecipeCard는 표시를, HomePage는 검색과 분류를 담당한다. |
 | Form | lib/taste.dart · 재료 충돌과 1~5단계 범위 검사. lib/detail.dart · 평가 필수, 메모 공백 제거와 최대 300자. |
 | FutureBuilder | lib/main.dart와 lib/taste.dart · 로딩, 오류 및 재시도, 빈 결과, 정상 데이터. |
-| Provider | lib/data.dart · MixMatchViewModel이 취향, 저장 목록과 평가를 공유한다. |
+| Provider | [lib/viewmodels/mix_match_view_model.dart](lib/viewmodels/mix_match_view_model.dart) · MixMatchViewModel이 취향, 저장 목록과 평가를 공유한다. |
 | json-server | server/start.cjs · GET /recipes 및 /flavorProfiles, GET·POST·PATCH /preferences, GET·POST·DELETE /favorites 및 /makes, GET·POST·PATCH·DELETE /feedback. |
 | Hero | lib/design.dart · 선택한 잔의 그림이 상세까지 이어져 어떤 레시피를 열었는지 알 수 있다. 동작 줄이기를 켜면 Hero와 페이지 전환 효과를 생략한다. |
 
@@ -45,7 +45,7 @@ flowchart TB
 flowchart LR
   A[취향 설정] --> B{재료 충돌}
   B -->|있음| A
-  B -->|없음| C[PATCH /preferences/1]
+  B -->|없음| C["최초 행이 없으면 POST, 기존 행은 PATCH /preferences/:id"]
   C --> D["GET /recipes + GET /flavorProfiles"]
   D --> E["drinkId로 결합 · Recipe 변환"]
   E --> F[재료 제외와 거리 계산]
@@ -71,7 +71,7 @@ flowchart LR
 취향 거리 = 단맛 차이의 절댓값 + 신맛 차이의 절댓값 + 쓴맛 차이의 절댓값 + 선택한 질감과 다르면 1 + 선택한 탄산과 다르면 1.
 동점이면 선호 재료를 더 많이 포함한 칵테일, 부족한 재료가 적은 순서(보유 재료 입력 시), ID가 작은 순서로 정렬한다. 취향은 자동 학습하지 않는다.
 
-저장 버튼 추적은 lib/detail.dart → lib/design.dart의 favorite → lib/data.dart의 toggle → write 또는 remove 순서다.
+저장 버튼 추적은 lib/detail.dart → lib/design.dart의 favorite → MixMatchViewModel.toggle → RecipeRepository.write 또는 remove 순서다.
 성공 응답을 받은 뒤에만 변경을 반영하고 서버 오류가 나면 기존 선택을 보존한다. VS Code의 서버 터미널에서 요청을 확인할 수 있다.
 
 ### 데이터 출처
@@ -88,7 +88,9 @@ flowchart LR
 
 [중간 과제와의 차이 및 19개 항목 점검](docs/audit.md) · [실제 HTTP 요청·응답 기록](docs/screenshots/api.png)
 
-iPhone 16 Pro Max에 2.0.0 (3)을 설치했다. 첫 설치 후 전용 서버에 조회 기록이 남았다. 업데이트 직후 잠금 상태여서 최신 빌드의 동작과 저장은 기기에서 다시 확인해야 한다. 성인 사용자 관찰은 아직 진행하지 않았다.
+iPhone 16 Pro Max에서 2.0.0 (3)을 실행했다. 전용 서버에서 취향 수정과 저장 목록의 추가·해제를 확인했다. [빌드별 실기기 기록](docs/ios-install.txt). 기기에서 재실행 후 복원 여부와 30초 영상은 별도 확인 대상이다. 성인 사용자 관찰은 아직 진행하지 않았다.
+
+Flutter 테스트 19건과 독립 서버 테스트 3건을 통과했다. [입력 오류](docs/screenshots/form.png) · [기본 미선택](docs/screenshots/honest.png) · [사전 선택](docs/screenshots/06-ethics.png)
 
 [테스트 안내 및 한계](docs/validation.md) · [개발 기록](docs/progress.md)
 
@@ -104,6 +106,7 @@ Flutter 3.47.5 / Dart 3.13.4, Node 24, json-server 0.17.4에서 확인했다.
 flutter pub get
 cd server
 npm ci
+# 서버만 시작할 때는 여기서 npm run mock 실행. VS Code 자동 시작과 중복 실행하지 않는다.
 cd ..
 ```
 
@@ -115,7 +118,7 @@ flutter build web --no-web-resources-cdn
 node server/start.cjs
 ```
 
-[로컬 미리보기](http://127.0.0.1:4317/) · 테스트는 `./tool/check.sh`로 실행한다. 한글 경로에서 Flutter 분석 도구의 메시지 길이 오류가 있어 같은 SDK의 `dart analyze lib test`를 사용한다.
+[로컬 미리보기](http://127.0.0.1:4317/) · 테스트는 `./tool/check.sh`로 실행한다. 비ASCII 경로에서 Flutter 분석기가 메시지를 읽지 못하는 경우가 있다. `node tool/analyze.cjs`는 이때 동일한 소스와 잠금 파일을 임시 영문 경로로 복사해 오프라인으로 의존성을 확인하고 `flutter analyze --no-pub`을 실행한다. 원래 경로에서 `dart analyze lib test tool`도 실행한다. 주소 설정은 [lib/config.dart](lib/config.dart)에 모았다.
 
 | 환경 | API 주소 |
 |---|---|

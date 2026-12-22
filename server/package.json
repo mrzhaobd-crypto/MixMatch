@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node start.cjs",
+    "mock": "node start.cjs",
     "test": "node --test check.cjs"
   },
   "dependencies": {

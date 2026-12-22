@@ -18,10 +18,12 @@ class _HomePageState extends State<HomePage> {
   bool search = false;
   final controller = TextEditingController();
   Future<List<String>>? online;
+  String? onlineQuery;
   void lookup() {
     if (query.trim().isNotEmpty) {
       setState(() {
-        online = context.read<MixMatchViewModel>().repo.search(query.trim());
+        online = null;
+        onlineQuery = query.trim();
       });
     }
   }
@@ -36,6 +38,7 @@ class _HomePageState extends State<HomePage> {
     controller.clear();
     setState(() {
       online = null;
+      onlineQuery = null;
       category = '전체';
       query = '';
       search = false;
@@ -114,6 +117,7 @@ class _HomePageState extends State<HomePage> {
               onChanged: (s) => setState(() {
                 query = s;
                 online = null;
+                onlineQuery = null;
               }),
               decoration: const InputDecoration(
                 counterText: '',
@@ -132,9 +136,11 @@ class _HomePageState extends State<HomePage> {
                 label: const Text('TheCocktailDB에서 영문명 검색'),
               ),
             ),
-            if (online != null)
+            if (onlineQuery != null)
               FutureBuilder(
-                future: online,
+                future: online ??= context.read<MixMatchViewModel>().search(
+                  onlineQuery!,
+                ),
                 builder: (context, s) {
                   if (s.connectionState != ConnectionState.done) {
                     return const LinearProgressIndicator();
@@ -165,14 +171,15 @@ class _HomePageState extends State<HomePage> {
                 },
               ),
           ],
-          if (vm.photos)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
-                '사진 · TheCocktailDB   /   AI 보조 삽화와 설명',
-                style: font(12, 450, muted),
-              ),
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              vm.photos
+                  ? '사진 · TheCocktailDB   /   AI 생성 삽화·설명'
+                  : 'AI 생성 삽화·설명',
+              style: font(12, 450, muted),
             ),
+          ),
           const SizedBox(height: 18),
           Row(
             children: [

@@ -12,5 +12,33 @@ feedback, makes 조회와 사진 24건에 대한 HTTP 200 응답을 확인했다
 개별 요청 기록에는 기기 식별자가 없다. 최초 화면의 녹화 증거는 아니다.
 정적 서명 검사와 재설치 후 devicectl에서 해당 앱만 다시 조회했다.
 MixMatch   dev.mixmatch.gai3008.mixmatch2026   2.0.0     3
-최종 빌드의 원격 실행 요청은 잠금 상태(Locked)로 거절되었다.
-최종 빌드 직접 실행, 저장 후 다시 열기, 설치 사진과 30초 녹화는 미확인이다.
+빌드 3의 원격 실행 요청은 잠금 상태(Locked)로 거절되었다.
+빌드 3 직접 실행, 저장 후 다시 열기, 설치 사진과 30초 녹화는 미확인이다.
+
+MixMatch 2.0.0 (3) · 실기기 후속 검증
+iPhone 16 Pro Max · 2026.12.23 KST · 06:29 집계
+
+기존 설치 확인서의 잠금 오류 이후 Xcode devicectl에서 실행 성공을 확인했다.
+Launched application with dev.mixmatch.gai3008.mixmatch2026 bundle identifier.
+
+전용 API 응답 집계 · Mac의 사전 연결 확인용 GET /recipes 1건 제외
+DELETE favorites 200   × 1
+GET favorites 200   × 1
+GET feedback 200   × 1
+GET flavorProfiles 200   × 8
+GET makes 200   × 1
+GET photo 200   × 24
+GET preferences 200   × 1
+GET recipes 200   × 8
+PATCH preferences 200   × 7
+POST favorites 201   × 1
+
+휴대폰 전용 서버에서 취향 변경과 즐겨찾기 등록·해제 요청을 처리했다.
+이 기록만으로 휴대폰 재실행 후 복원이나 사용자 만족도를 판단할 수 없다.
+기기 식별자, 내부 주소, 사용자 메모는 포함하지 않았다. 설치 사진과 영상은 별도 증빙이다.
+
+MixMatch 2.0.0 (4) · 12/23 KST
+codesign --verify --deep --strict   PASS
+Xcode devicectl install 성공 후 동일한 앱 ID를 다시 조회했다.
+MixMatch   dev.mixmatch.gai3008.mixmatch2026   2.0.0     4
+설치 직후 잠금 상태로 실행 요청이 거절됐다(Locked). 빌드 3에서 확인한 실행과 저장 결과를 빌드 4의 검증으로 간주하지 않는다.

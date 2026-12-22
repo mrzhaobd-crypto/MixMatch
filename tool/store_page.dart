@@ -78,7 +78,7 @@ void main() {
         codec.dispose();
       }
       label(
-        '성인용   ·   사진 TheCocktailDB   ·   AI 보조 삽화 및 문구   ·   수업용 가상 스토어',
+        '성인용   ·   사진 TheCocktailDB   ·   AI 생성 삽화 및 문구   ·   수업용 가상 스토어',
         font(18, 500, const Color(0xffc1d5cc)),
         60,
         1195,

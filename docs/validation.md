@@ -2,6 +2,8 @@
 
 ## 자동 검증
 
+빌드 4 · Flutter 테스트 19건, 서버 테스트 3건 통과. 외부 검색·상세·재료·풍미 조회 200, 사진 24건 성공. 이 결과는 테스트 시점의 응답에 한한다.
+
 테스트에서 생성한 화면이다. 실제 사용자 평가나 휴대폰 설치 증빙으로 쓰지 않는다.
 대상 크기는 390 × 844이며, 좁은 화면은 340 × 844로 검증한다.
 
@@ -13,11 +15,23 @@
 |---|---|---|
 | ![상세](screenshots/04-detail.png) | ![기록](screenshots/05-journal.png) | ![비교](screenshots/06-ethics.png) |
 
-### 네 가지 비동기 화면
+### 입력과 저장 결과
+
+| 필수 평가 누락 | 선호·제외 충돌 | POST 후 평가 목록 | PATCH 후 평가 변경 |
+|---|---|---|---|
+| ![필수 입력](screenshots/form.png) | ![충돌](screenshots/conflict.png) | ![평가 추가](screenshots/feedback-added.png) | ![평가 수정](screenshots/review-changed.png) |
+
+‘너무 달아요’ 평가 후 직접 단맛을 2에서 1로 낮췄다. [새 추천](screenshots/preference-changed.png)에서 민트 제외가 유지되고 즐겨찾기와 평가도 남았다. 저장 실패 시 입력한 메모를 유지하고 재시도 한 번으로 평가 한 건만 등록하는지 검사했다.
+
+[직접 선택](screenshots/honest.png)에서 [사전 선택](screenshots/06-ethics.png)으로 전환한 뒤 다시 돌아오면 체크가 풀린다. 두 화면을 오가도 서버 데이터가 그대로임을 비교했다.
+
+### 추천 결과의 네 가지 비동기 상태
+
+추천 요청 지연과 503 응답, 재시도 후 빈 목록, 조건 수정 후 정상 목록을 같은 화면에서 검사했다. 시작 화면에서는 빈 레시피 목록과 잘못 연결된 풍미를 구별했다. 빠른 실패가 화면보다 먼저 도착하는 문제는 FutureBuilder가 연결되는 시점에 요청을 한 번 시작하고 재시도 때만 다시 만들도록 고쳤다.
 
 | 로딩 | 오류 | 결과 없음 | 데이터 |
 |---|---|---|---|
-| ![로딩](screenshots/loading.png) | ![오류](screenshots/error.png) | ![빈 결과](screenshots/empty.png) | ![데이터](screenshots/03-results.png) |
+| ![로딩](screenshots/results-loading.png) | ![오류](screenshots/results-error.png) | ![빈 결과](screenshots/empty.png) | ![데이터](screenshots/03-results.png) |
 
 - test/rules_test.dart · 25개 그림과 레시피 연결, 민트 제외, 후보가 없을 때 임의로 조건을 풀지 않기, 선호 재료 동점 처리, 허용 범위와 재료 충돌을 검증했다.
 - test/app_test.dart · MockClient를 이용해 5개 화면을 연결했다. 상세에서 저장한 뒤 내 기록에서 확인했다. 필수 평가 누락을 차단하고 공백 메모를 빈 값으로 보냈다. 사전 체크 버전으로 바꿨을 때에만 알림 체크가 기본 활성화됐다.
@@ -44,7 +58,7 @@ flutter test --no-pub tool/store_page.dart
 ### iOS 실행 및 설치
 
 - iPhone 16 Pro 시뮬레이터, iOS 18.3.1에서 설치 및 실행. json-server의 레시피·태그·취향·즐겨찾기·평가·제작 조회와 사진 24건의 성공 응답을 확인했다. [시뮬레이터 캡처](screenshots/ios-simulator.png)
-- 12/23 iPhone 16 Pro Max, iOS 27.2.1에서 Xcode 기기 목록을 다시 조회해 MixMatch 2.0.0 (3) 설치 확인. 최초 설치 후 전용 서버에서 여섯 종류의 데이터와 사진 24건에 200 응답을 보냈다. 업데이트 후 원격 실행은 휴대폰 잠금 때문에 확인하지 못했다. [설치 및 실행 기록](ios-install.txt)
+- 12/23 iPhone 16 Pro Max, iOS 27.2.1에서 Xcode 기기 목록을 다시 조회해 MixMatch 2.0.0 (3) 설치 확인. 최초 설치 후 전용 서버에서 여섯 종류의 데이터와 사진 24건에 200 응답을 보냈다. 잠금 해제 후 빌드 3의 실행에 성공했다. 취향 변경 7회, 즐겨찾기 등록과 삭제 각 1회의 성공 응답을 확인했다. [설치 및 실행 기록](ios-install.txt)
 - 평가 수정·삭제와 독립 제작 기록, 보유 재료 한정, 쓴맛, 구 DB 보존과 QR 페어링을 검사했다. [제작 화면](screenshots/07-made.png)
 
 ## 시연 순서
