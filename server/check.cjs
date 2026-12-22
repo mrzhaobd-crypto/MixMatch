@@ -16,7 +16,10 @@ test('private test DB: migration, validation, CRUD and restart',async t=>{
    assert.equal(r.headers.get('access-control-allow-origin'),'http://localhost:4318');
    console.log(method,route,r.status);
    if(expected){assert.equal(r.status,expected);return;}
-   assert.ok(r.ok);return r.json();
+   assert.ok(r.ok);
+   const response=await r.json();
+   if(method==='POST'||method==='PATCH')console.log(JSON.stringify({request:data,response}));
+   return response;
  };
  await start();
  assert.equal((await send('recipes')).length,25);
@@ -36,10 +39,13 @@ test('private test DB: migration, validation, CRUD and restart',async t=>{
  await send('feedback/1','DELETE');
  await send('makes','POST',{recipeId:3,created:new Date().toISOString()});
  await new Promise(resolve=>server.close(resolve));await start();
- assert.equal((await send('preferences'))[0].bitter,4);
+ const saved=(await send('preferences'))[0];
+ assert.equal(saved.bitter,4);
  assert.equal((await send('favorites'))[0].recipeId,3);
  const review=(await send('feedback'))[0];
+ assert.equal(review.drinkId,require('./db.seed.json').recipes.find(r=>r.id===3).drinkId);
  assert.equal(review.memo,'수정');assert.equal(review.rating,'너무 달아요');
+ console.log('RESTART '+JSON.stringify({preferences:saved,feedback:review}));
  const make=(await send('makes'))[0];assert.equal(make.recipeId,3);
  await send('makes/'+make.id,'DELETE');assert.deepEqual(await send('makes'),[]);
 });
@@ -53,4 +59,24 @@ test('QR pairing rejects unpaired addresses and grants only the first phone',()=
  assert.equal(visit('a','/recipes'),403);assert.equal(visit('a','/join/single'),303);
  assert.equal(visit('b','/join/single'),403);assert.equal(visit('b','/recipes'),403);
  assert.equal(visit('a','/recipes'),200);
+});
+test('catalog: upstream failure, retry, ingredient intersection and missing detail',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mixmatch-'));
+ const server=createApp(path.join(dir,'db.json')).listen(0,'127.0.0.1');
+ await require('node:events').once(server,'listening');
+ t.after(()=>{server.close();fs.rmSync(dir,{recursive:true});});
+ const realFetch=globalThis.fetch;
+ const local=route=>realFetch('http://127.0.0.1:'+server.address().port+'/catalog/'+route);
+ let calls=0;
+ t.mock.method(globalThis,'fetch',async url=>{
+   if(url.endsWith('lookup.php?i=11000'))return Response.json({drinks:null});
+   assert.ok(url.endsWith('list.php?i=list'));
+   if(++calls===1)return new Response('',{status:503});
+   return Response.json({drinks:[{strIngredient1:'GIN'},{strIngredient1:'Other'}]});
+ });
+ assert.equal((await local('ingredients')).status,502);
+ for(let i=0;i<2;i++)assert.deepEqual(await (await local('ingredients')).json(),[{ko:'진',en:'Gin'}]);
+ assert.equal(calls,2);
+ assert.equal(await (await local('11000')).json(),null);
+ assert.equal((await local('unknown')).status,404);
 });

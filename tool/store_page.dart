@@ -50,7 +50,7 @@ void main() {
         const Offset(1140, 296),
         Paint()..color = const Color(0xff598077),
       );
-      final shots = ['ios-simulator', '02-taste', '03-results'];
+      final shots = ['simulator-1', 'simulator-4', 'simulator-11'];
       final names = ['레시피 둘러보기', '내 취향 고르기', '추천 이유 비교하기'];
       for (int i = 0; i < 3; i++) {
         final x = 60.0 + 370 * i;

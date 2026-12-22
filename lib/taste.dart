@@ -239,6 +239,16 @@ class _TastePageState extends State<TastePage> {
                           ),
                         ],
                       ),
+                      TextButton.icon(
+                        icon: const Icon(Icons.translate),
+                        label: const Text('영문 재료명 확인'),
+                        onPressed: () => showModalBottomSheet<void>(
+                          context: context,
+                          useSafeArea: true,
+                          showDragHandle: true,
+                          builder: (_) => const IngredientSheet(),
+                        ),
+                      ),
                       ingredients('선호 재료', list, draft.prefer, false),
                       ingredients('제외 재료', list, draft.avoid, true),
                       FormField<bool>(
@@ -339,6 +349,7 @@ class _ResultsState extends State<Results> {
                   if (t.onlyOwned) '보유 재료만',
                   if (t.light != null) t.light! ? '산뜻함' : '진함',
                   if (t.fizz != null) t.fizz! ? '탄산 있음' : '탄산 없음',
+                  if (t.prefer.isNotEmpty) '${t.prefer.join(", ")} 선호',
                   if (t.avoid.isNotEmpty) '${t.avoid.join(", ")} 제외',
                 ].join('  ·  '),
                 style: font(14, 500, muted),
@@ -399,6 +410,12 @@ class _ResultsState extends State<Results> {
                   ],
                 ),
                 const SizedBox(height: 12),
+                Semantics(
+                  label: '예상 풍미 ${r.tag}',
+                  excludeSemantics: true,
+                  child: Text('풍미   ${r.tag}', style: font(14, 700, pine)),
+                ),
+                const SizedBox(height: 6),
                 if (t.owned.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 5),
@@ -426,4 +443,69 @@ class _ResultsState extends State<Results> {
       ),
     );
   }
+}
+
+class IngredientSheet extends StatefulWidget {
+  const IngredientSheet({super.key});
+  @override
+  State<IngredientSheet> createState() => _IngredientSheetState();
+}
+
+class _IngredientSheetState extends State<IngredientSheet> {
+  late final repo = context.read<MixMatchViewModel>().repo;
+  late Future<List<Json>> lookup = repo.glossary();
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            children: [
+              Expanded(child: Text('영문 재료명', style: font(20, 800))),
+              const CloseButton(),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: Text(
+            'TheCocktailDB 목록과 겹치는 재료만 표시해요. 한국어 이름은 앱의 분류 기준이에요.',
+            style: font(14, 500, muted),
+          ),
+        ),
+        Expanded(
+          child: FutureBuilder(
+            future: lookup,
+            builder: (context, s) {
+              if (s.connectionState != ConnectionState.done) {
+                return const Waiting();
+              }
+              if (s.hasError) {
+                return Center(
+                  child: TextButton(
+                    onPressed: () => setState(() {
+                      lookup = repo.glossary();
+                    }),
+                    child: const Text('재료 조회 실패 · 다시 시도'),
+                  ),
+                );
+              }
+              final rows = s.requireData;
+              if (rows.isEmpty) {
+                return const Center(child: Text('일치하는 재료가 없어요.'));
+              }
+              return ListView.builder(
+                itemCount: rows.length,
+                itemBuilder: (_, i) => ListTile(
+                  title: Text(rows[i]['ko']),
+                  subtitle: Text(rows[i]['en']),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
 }

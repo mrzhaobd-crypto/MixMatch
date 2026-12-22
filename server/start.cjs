@@ -62,6 +62,7 @@ function createApp(file=path.join(__dirname,'db.json')){
    if(resource==='feedback' && (post||patch) && allowed(patch?['memo','rating']:['recipeId','created','memo','rating']) &&
      typeof item.memo==='string'&&[...new Intl.Segmenter().segment(item.memo)].length<=300&&
      ['너무 달아요','너무 셔요','딱 좋아요','아쉬워요'].includes(item.rating)){
+     req.body.drinkId=seed.recipes.find(r=>r.id===item.recipeId).drinkId;
      req.body.memo=item.memo.trim();return next();
    }
    res.sendStatus(400);

@@ -57,7 +57,8 @@ class RecipeRepository {
     ];
   }
 
-  Future<Json> original(String id) async => await request('catalog/$id');
+  Future<List<Json>> glossary() => rows("catalog/ingredients");
+  Future<Json?> original(String id) async => await request('catalog/$id');
   Future<List<String>> search(String q) async => List<String>.from(
     await request('catalog/search?q=${Uri.encodeQueryComponent(q)}'),
   );

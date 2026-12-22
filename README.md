@@ -34,7 +34,9 @@ flowchart TB
   B --> C["RecipeRepository · HTTP와 JSON"]
   B --> D["Taste.rank · 제외 및 정렬"]
   A --> E["Taste.explain · 조건 비교"]
-  C <--> F["json-server · server/db.json"]
+  C <--> F["server/start.cjs · json-server · 기기별 로컬 DB"]
+  F <--> P["server/catalog.cjs · 원문과 사진 캐시"]
+  P <--> X["TheCocktailDB · search, lookup, list, 사진"]
 ```
 
 ### 데이터 흐름
@@ -44,12 +46,13 @@ flowchart LR
   A[취향 설정] --> B{재료 충돌}
   B -->|있음| A
   B -->|없음| C[PATCH /preferences/1]
-  C --> D[GET /recipes]
-  D --> E[Recipe 변환]
+  C --> D["GET /recipes + GET /flavorProfiles"]
+  D --> E["drinkId로 결합 · Recipe 변환"]
   E --> F[재료 제외와 거리 계산]
   F --> G[추천 최대 5개]
   G --> H[상세]
-  H -->|제작| M[POST /makes] --> K
+  H -->|제작| M[POST /makes]
+  M --> K
   H -->|저장| I[POST /favorites]
   H -->|평가| J[POST /feedback]
   I --> K[Provider 갱신]
@@ -75,12 +78,17 @@ flowchart LR
 
 [TheCocktailDB](https://www.thecocktaildb.com/api.php)의 교육용 검색, 원문 조회와 사진을 server/catalog.cjs에서 중계한다.
 앱의 검색 아이콘 → 영문명 입력 → 온라인 검색을 누르면 search.php 결과에서 선정한 ID만 표시한다. 상세에서 원문 보기를 펼치면 lookup.php로 확인할 수 있다.
+취향 설정의 영문 재료명 확인은 list.php?i=list 응답과 앱의 한영 대조표에 공통으로 있는 항목만 보여 준다. 목록을 불러오지 못해도 한국어 재료 선택은 유지된다.
 한국어 재료·분량은 MixMatch 변형이며 추천, 제외 및 보유 재료 판단은 이 버전을 기준으로 한다. 동일한 이름의 원문이라도 구성이 다를 수 있다.
 원문이 없는 위스키 하이볼은 자체 레시피와 그림만 제공한다. 나머지 24개는 사진 요청 실패 시 그림으로 대체한다. 홈 팔레트 아이콘으로 전체 그림 모드를 선택할 수 있다.
 
 풍미는 맛의 강도를 1(약함)~5(강함)로 추정한 수치다. 예를 들어 쓴맛은 과일 위주 1, 껍질·허브의 약한 여운 2, 토닉 3, 커피나 비터가 뚜렷하면 4, 캄파리의 쓴맛이 지배적이면 5로 정했다. 자료 대조일은 원문 ID와 샘플 정보를 확인한 날짜이며 관능검사 결과는 없다.
 
 ## 5. 검증과 고찰
+
+[중간 과제와의 차이 및 19개 항목 점검](docs/audit.md) · [실제 HTTP 요청·응답 기록](docs/screenshots/api.png)
+
+iPhone 16 Pro Max에 2.0.0 (3)을 설치했다. 첫 설치 후 전용 서버에 조회 기록이 남았다. 업데이트 직후 잠금 상태여서 최신 빌드의 동작과 저장은 기기에서 다시 확인해야 한다. 성인 사용자 관찰은 아직 진행하지 않았다.
 
 [테스트 안내 및 한계](docs/validation.md) · [개발 기록](docs/progress.md)
 

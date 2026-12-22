@@ -309,7 +309,11 @@ class Primary extends StatelessWidget {
       onPressed: tap,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [Text(title), const SizedBox(width: 8), Icon(icon, size: 19)],
+        children: [
+          Flexible(child: Text(title, textAlign: TextAlign.center)),
+          const SizedBox(width: 8),
+          Icon(icon, size: 19),
+        ],
       ),
     ),
   );

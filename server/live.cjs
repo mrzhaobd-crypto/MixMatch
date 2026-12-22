@@ -2,7 +2,7 @@ const dir=require('fs').mkdtempSync(require('os').tmpdir()+'/mixmatch-');
 const s=require('./start.cjs')(dir+'/db.json').listen(0,'127.0.0.1',async()=>{
 try{
  const url='http://127.0.0.1:'+s.address().port+'/';
- for(const path of ['catalog/search?q=Mojito','catalog/11000','flavorProfiles']){
+ for(const path of ['catalog/search?q=Mojito','catalog/11000','catalog/ingredients','flavorProfiles']){
   const r=await fetch(url+path); console.log(path,r.status,(await r.text()).slice(0,80));
   if(!r.ok)process.exitCode=1;
  }

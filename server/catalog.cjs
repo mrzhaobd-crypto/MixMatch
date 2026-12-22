@@ -35,13 +35,33 @@ module.exports=function catalog(app){
    res.json(drinks.map(d=>d.idDrink).filter(id=>external.has(id)));
   }catch{res.sendStatus(502);}
  });
+ // Only explain names that appear both in the API and our Korean recipes.
+ const labels={
+  'Aperol':'아페롤','Bitters':'비터스','Cachaca':'카샤사','Campari':'캄파리',
+  'Champagne':'샴페인','Cherry':'체리','Coca-Cola':'콜라','Coconut cream':'코코넛크림',
+  'Coffee liqueur':'커피리큐르','Cognac':'코냑','Cranberry juice':'크랜베리',
+  'Espresso':'에스프레소','Gin':'진','Ginger ale':'진저에일','Grapefruit juice':'자몽',
+  'Grenadine':'석류시럽','Heavy cream':'생크림','Lemon':'레몬','Lime':'라임',
+  'Mint':'민트','Orange':'오렌지','Peach schnapps':'복숭아리큐르','Pineapple':'파인애플',
+  'Prosecco':'프로세코','Rum':'럼','Salt':'소금','Simple syrup':'시럽','Soda water':'탄산수',
+  'Sugar':'설탕','Sweet vermouth':'스위트베르무트','Tequila':'데킬라','Tonic water':'토닉워터',
+  'Triple sec':'트리플섹','Vodka':'보드카','Whiskey':'위스키','Whisky':'위스키'
+ };
+ app.get('/catalog/ingredients',async(req,res)=>{
+  try{
+   const rows=await cached('ingredients',()=>data('list.php?i=list'));
+   const available=new Set(rows.map(d=>d.strIngredient1.trim().toLowerCase()));
+   res.json(Object.entries(labels).filter(([en])=>available.has(en.toLowerCase()))
+     .map(([en,ko])=>({en,ko})));
+  }catch{res.sendStatus(502);}
+ });
  app.get('/catalog/:id',async(req,res)=>{
   const id=req.params.id;
   if(!external.has(id))return res.sendStatus(404);
   try{
     const drinks=await cached('d:'+id,()=>data('lookup.php?i='+id));
     const row=drinks.find(d=>d.idDrink===id);
-    if(!row)return res.sendStatus(404);
+    if(!row)return res.json(null);
     res.json(details(row));
   }catch{res.sendStatus(502);}
  });

@@ -5,28 +5,35 @@ GET favorites 200
 PATCH preferences/1 400
 PATCH preferences/1 400
 PATCH preferences/1 200
+{"request":{"bitter":4,"owned":["진"]},"response":{"id":1,"sweet":4,"sour":4,"light":true,"fizz":true,"prefer":[],"avoid":[],"bitter":4,"owned":["진"],"onlyOwned":false}}
 DELETE favorites/1 200
 POST favorites 201
+{"request":{"recipeId":3},"response":{"recipeId":3,"id":1}}
 POST favorites 409
 POST feedback 400
 POST feedback 400
 POST feedback 201
+{"request":{"recipeId":3,"rating":"딱 좋아요","memo":"테스트"},"response":{"recipeId":3,"rating":"딱 좋아요","memo":"테스트","drinkId":"17212","id":2}}
 PATCH feedback/2 200
+{"request":{"rating":"너무 달아요","memo":"  수정  "},"response":{"recipeId":3,"rating":"너무 달아요","memo":"수정","drinkId":"17212","id":2}}
 DELETE feedback/1 200
 POST makes 201
+{"request":{"recipeId":3,"created":"2026-12-22T19:54:20.772Z"},"response":{"recipeId":3,"created":"2026-12-22T19:54:20.772Z","id":1}}
 GET preferences 200
 GET favorites 200
 GET feedback 200
+RESTART {"preferences":{"id":1,"sweet":4,"sour":4,"light":true,"fizz":true,"prefer":[],"avoid":[],"bitter":4,"owned":["진"],"onlyOwned":false},"feedback":{"recipeId":3,"rating":"너무 달아요","memo":"수정","drinkId":"17212","id":2}}
 GET makes 200
 DELETE makes/1 200
 GET makes 200
-✔ private test DB: migration, validation, CRUD and restart (315.309375ms)
-✔ QR pairing rejects unpaired addresses and grants only the first phone (3.247ms)
-ℹ tests 2
+✔ private test DB: migration, validation, CRUD and restart (123.197417ms)
+✔ QR pairing rejects unpaired addresses and grants only the first phone (2.167666ms)
+✔ catalog: upstream failure, retry, ingredient intersection and missing detail (6.497625ms)
+ℹ tests 3
 ℹ suites 0
-ℹ pass 2
+ℹ pass 3
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 562.870666
+ℹ duration_ms 295.262916

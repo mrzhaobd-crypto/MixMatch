@@ -77,8 +77,13 @@ class _HomePageState extends State<HomePage> {
         children: [
           Row(
             children: [
-              Text('MixMatch', style: brand(34)),
-              const Spacer(),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('MixMatch', style: brand(34)),
+                ),
+              ),
               IconButton(
                 tooltip: vm.photos ? '일러스트로 보기' : '실제 사진으로 보기',
                 icon: Icon(
@@ -104,12 +109,14 @@ class _HomePageState extends State<HomePage> {
             TextField(
               autofocus: true,
               controller: controller,
-              onSubmitted: (_) => lookup(),
+              maxLength: 55,
+              textInputAction: TextInputAction.done,
               onChanged: (s) => setState(() {
                 query = s;
                 online = null;
               }),
               decoration: const InputDecoration(
+                counterText: '',
                 prefixIcon: Icon(Icons.search),
                 hintText: '이름이나 재료를 검색하세요',
               ),
@@ -169,7 +176,12 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 18),
           Row(
             children: [
-              Text(search ? '검색 결과' : '칵테일 둘러보기', style: font(21, 800)),
+              Flexible(
+                child: Text(
+                  search ? '검색 결과' : '칵테일 둘러보기',
+                  style: font(21, 800),
+                ),
+              ),
               const SizedBox(width: 8),
               Text('${filtered.length}', style: font(16, 650, muted)),
             ],

@@ -25,16 +25,26 @@
 - 작은 화면에서 재료 중복을 막고 동작 줄이기를 켜면 Hero 위젯이 사라지는지 확인했다.
 - server/check.cjs · 실제 json-server를 임시 DB에서 기동해 GET, PATCH, POST와 서버 재기동 후 읽기를 검사했다. [서버 실행 결과](server-test.txt)
 
+### 저장 검증
+
+[POST·PATCH 요청 및 응답 화면](screenshots/api.png)은 [서버 테스트 로그](server-test.txt)를 읽은 화면이다. 테스트 DB에서 쓴맛을 4로 변경하고 평가를 등록한 뒤 ‘너무 달아요’로 수정했다. 재시작 후 같은 값을 읽었다. 화면 변화는 별도 위젯 테스트의 [취향 수정 후 추천](screenshots/03-results.png)과 [평가 등록 후 내 기록](screenshots/05-journal.png)에서 확인한다.
+
+- test/http_test.dart에서는 실제 앱의 RecipeRepository와 MixMatchViewModel이 별도의 Node 프로세스와 HTTP로 통신한다. 민트를 제외하고 팔로마를 저장했다. 서버와 클라이언트를 모두 재시작해 취향·즐겨찾기·제작·평가가 유지되는지, 수정과 삭제가 반영되는지 확인했다. 실제 휴대폰에는 테스트 값을 쓰지 않았다.
+- 화면 폭 340에서 글자 크기를 135%로 설정하자 로고와 상세 동작 버튼이 넘쳤다. 로고 크기와 버튼 줄바꿈을 수정해 재검사했다. 영문 재료명 재시도와 원문이 없는 경우도 검사했다.
+- 서버 테스트에 외부 API 실패 → 재시도 → 캐시 재사용과 ID 누락 사례를 추가했다. 실제 API도 검색, 상세, 영문 재료 목록과 사진 24건을 별도로 조회했다.
+
 화면 재생성은 웹 빌드 이후 프로젝트 루트에서 다음과 같이 실행한다.
 
 ```sh
-flutter test --no-pub --dart-define=CAPTURE=true test/app_test.dart
+node --test server/check.cjs > docs/server-test.txt
+flutter test --no-pub --dart-define=CAPTURE=true test/app_test.dart tool/api_proof.dart
+flutter test --no-pub tool/store_page.dart
 ```
 
 ### iOS 실행 및 설치
 
 - iPhone 16 Pro 시뮬레이터, iOS 18.3.1에서 설치 및 실행. json-server의 레시피·태그·취향·즐겨찾기·평가·제작 조회와 사진 24건의 성공 응답을 확인했다. [시뮬레이터 캡처](screenshots/ios-simulator.png)
-- 12/23 iPhone 16 Pro Max, iOS 27.2.1에서 Xcode 기기 목록을 다시 조회해 MixMatch 2.0.0 (1) 설치 확인. 개발자 신뢰와 로컬 네트워크 권한은 기기에서 확인이 필요하다.
+- 12/23 iPhone 16 Pro Max, iOS 27.2.1에서 Xcode 기기 목록을 다시 조회해 MixMatch 2.0.0 (3) 설치 확인. 최초 설치 후 전용 서버에서 여섯 종류의 데이터와 사진 24건에 200 응답을 보냈다. 업데이트 후 원격 실행은 휴대폰 잠금 때문에 확인하지 못했다. [설치 및 실행 기록](ios-install.txt)
 - 평가 수정·삭제와 독립 제작 기록, 보유 재료 한정, 쓴맛, 구 DB 보존과 QR 페어링을 검사했다. [제작 화면](screenshots/07-made.png)
 
 ## 시연 순서
@@ -52,3 +62,16 @@ flutter test --no-pub --dart-define=CAPTURE=true test/app_test.dart
 - 기획 목표는 성인 5명 중 4명 성공이다. 수업용으로 성인 2~3명에게 동의를 받고 익명으로 과제, 소요 시간, 막힌 지점, 실제 의견, 반영 여부와 이유를 기록한다. 실명과 연락처는 기록하지 않는다.
 - 25개의 풍미 수치는 비교용 예시다. 재료 이름의 정확한 일치만 확인하므로 복합 재료의 성분이나 알레르기 안전을 보장하지 않는다.
 - 인증 없는 개인 실습 서버다. 여러 기기가 접속하면 같은 기록을 공유한다. 공개 인터넷에 노출하지 않는다.
+
+## 30초 백업 녹화
+
+iPhone 16 Pro 시뮬레이터에서 도구가 실제 Flutter 화면을 조작한 무음 녹화다. 길이는 30.7초이며 별도 파일로 보관한다. 임시 서버가 민트 제외, 팔로마 저장, 제작 및 '너무 달아요' 평가 저장을 확인했다. 평가 내용은 테스트 입력이다. 실제 기기 시연이나 사용자 연구 결과로 제출하지 않는다. [1초 탐색](screenshots/simulator-1.png) · [4초 취향](screenshots/simulator-4.png) · [11초 결과](screenshots/simulator-11.png)는 녹화에서 가져온 가상 스토어의 화면이다.
+
+같은 동작을 재현할 때는 사용하지 않는 전용 iOS 시뮬레이터의 UDID를 SIM 변수에 설정한다. 아래 명령은 시뮬레이터에 설치한 MixMatch를 교체한다. 시작 전에 다른 앱이나 개인정보가 화면에 없음을 확인한다. 녹화용 서버는 루프백 4391에서만 동작하며 종료 시 임시 DB를 삭제한다.
+
+```sh
+flutter build ios --simulator --debug --dart-define=SIMULATOR_DEMO=true -t tool/simulator_demo.dart
+./tool/record.zsh "$SIM" ../simulator-backup.mov
+flutter build ios --simulator --debug -t lib/main.dart
+xcrun simctl install "$SIM" build/ios/iphonesimulator/Runner.app
+```

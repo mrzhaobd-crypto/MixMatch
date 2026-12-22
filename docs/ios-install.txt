@@ -5,3 +5,12 @@ MixMatch   dev.mixmatch.gai3008.mixmatch2026   2.0.0   1
 codesign --verify --deep --strict   PASS
 설치 후 앱과 프로파일의 App ID, 팀, 등록 기기 일치 확인.
 초기 실행은 iOS의 Security 응답으로 차단됐다. 개발자 신뢰와 네트워크 허용 후 실행은 별도 확인이 필요하다.
+
+12/23 후속 확인
+첫 설치 후 네이티브 전용 서버에서 recipes, flavorProfiles, preferences, favorites,
+feedback, makes 조회와 사진 24건에 대한 HTTP 200 응답을 확인했다.
+개별 요청 기록에는 기기 식별자가 없다. 최초 화면의 녹화 증거는 아니다.
+정적 서명 검사와 재설치 후 devicectl에서 해당 앱만 다시 조회했다.
+MixMatch   dev.mixmatch.gai3008.mixmatch2026   2.0.0     3
+최종 빌드의 원격 실행 요청은 잠금 상태(Locked)로 거절되었다.
+최종 빌드 직접 실행, 저장 후 다시 열기, 설치 사진과 30초 녹화는 미확인이다.

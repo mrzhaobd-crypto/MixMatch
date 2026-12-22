@@ -266,4 +266,37 @@ void main() {
     expect(vm.favorites, {3});
     vm.dispose();
   });
+
+  testWidgets(
+    'narrow phone, larger text, glossary retry and missing original',
+    (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = 1.35;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final api = Sandbox();
+      await start(t, api, width: 340);
+      await t.pumpAndSettle();
+      await tap(t, '취향 추천');
+      api.fail = true;
+      await tap(t, '영문 재료명 확인');
+      api.fail = false;
+      api.db['catalog'] = [
+        {'ko': '진', 'en': 'Gin'},
+      ];
+      await tap(t, '재료 조회 실패 · 다시 시도');
+      expect(find.text('Gin'), findsOneWidget);
+      await t.tap(find.byType(CloseButton));
+      await t.pumpAndSettle();
+      await tap(t, '추천 보기');
+      expect(find.textContaining('풍미   '), findsWidgets);
+      await tap(t, '팔로마');
+      api.db['catalog'] = null;
+      await t.scrollUntilVisible(
+        find.text('TheCocktailDB 원문 보기'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tap(t, 'TheCocktailDB 원문 보기');
+      expect(find.textContaining('원문을 찾을 수 없어요'), findsOneWidget);
+    },
+  );
 }

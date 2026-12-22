@@ -116,8 +116,9 @@ class Detail extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                Wrap(
+                  alignment: WrapAlignment.spaceEvenly,
+                  spacing: 10,
                   children: [
                     TextButton.icon(
                       icon: const Icon(Icons.add_task, size: 18),
@@ -318,7 +319,7 @@ class Original extends StatefulWidget {
 }
 
 class _OriginalState extends State<Original> {
-  Future<Json>? call;
+  Future<Json?>? call;
   void load() {
     final task = context.read<MixMatchViewModel>().repo.original(
       widget.recipe.drinkId,
@@ -350,7 +351,10 @@ class _OriginalState extends State<Original> {
                 child: const Text('원문 불러오기 실패 · 다시 시도'),
               );
             }
-            final d = s.requireData;
+            final d = s.data;
+            if (d == null) {
+              return const Text('원문을 찾을 수 없어요. 위의 한국어 레시피를 참고해 주세요.');
+            }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
