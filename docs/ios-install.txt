@@ -1,3 +1,23 @@
+MixMatch 2.0.0 (8) · 2026-12-23 KST · iPhone 16 Pro Max
+실기기 검증용 진입점에서 앱과 동일한 lib 코드를 사용했다. 사진 요청을 끄고 별도 DB에만 기록했다.
+빌드 7에서 테스트 데이터 저장 → 앱 종료 및 재실행 → 빌드 8에서 두 설정으로 다시 실행.
+서버는 실행 상태로 유지했다. iPhone 전체 재부팅이나 오프라인 복구를 검사한 것은 아니다.
+PATCH /preferences/1 200 · POST /favorites 201 · POST /feedback 201 · POST /makes 201
+취향(민트 제외·라임 선호), 즐겨찾기(팔로마), 평가(딱 좋아요 및 메모), 제작 기록(팔로마) 복원 확인.
+내 기록의 팔로마와 저장·평가·제작 건수 확인. 테스트 입력은 실제 사용자 피드백이 아니다.
+
+iOS 설정 확인 · 추천 결과에서 상세로 이동하고 돌아오는 두 방향의 라우트 설정값
+빌드 7 · 동작 줄이기 켬 · Hero 있음 · 500ms / 500ms (문제 재현)
+빌드 8 · 동작 줄이기 끔 · Hero 있음 · 500ms / 500ms
+빌드 8 · 동작 줄이기 켬 · Hero 없음 · 0ms / 0ms
+검사 후 시스템 설정을 원래 상태인 끔으로 복원했다.
+
+정식 앱 복원 · 검증용 진입점과 임시 주소가 없는 서명본을 설치했다.
+codesign --verify --deep --strict PASS
+MixMatch   dev.mixmatch.gai3008.mixmatch2026   2.0.0     8
+실행과 재실행 성공. 두 번 모두 recipes, flavorProfiles, preferences, favorites, feedback, makes 조회 HTTP 200.
+전용 DB 파일의 검사 전후 내용 동일. 실제 기기의 화면 캡처 및 녹화는 하지 않았다.
+
 MixMatch 2.0.0 (7) · 2026-12-23 KST · 레시피 100개
 iPhone 16 Pro Max · 기존 앱에 덮어쓰기 설치
 codesign --verify --deep --strict   PASS

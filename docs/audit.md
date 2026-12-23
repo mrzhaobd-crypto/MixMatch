@@ -9,9 +9,9 @@
 | 01 问题 | 已写明 | [原计划与成功条件](goal.md)。第一口发现味道或口感不符合期望是规划中的旅程低点。 |
 | 02 五屏 | 已验证 | [流程截图](validation.md)与 [Flutter 测试](../test/app_test.dart)。 |
 | 03 技术与数据 | 已验证 | [六项实现](../README.md)、[四种状态](validation.md)、[写入日志画面](screenshots/api.png)、[跨进程重启](../test/http_test.dart)。 |
-| 04 真机 | 部分完成 | [100 款版 Build 7](ios-install.txt) 已在 iPhone 16 Pro Max 上安装并启动，六类数据读取成功。仍需本人拍安装照片、录制 30 秒视频并核对重开后的记录。 |
+| 04 真机 | 部分完成 | [Build 8 真机记录](ios-install.txt)。安装、启动和隔离数据重开验证通过，仍需本人拍安装照片并录制 30 秒视频。 |
 | 05 商店页 | 已制作 | [含三张界面的虚拟商店图](store.png)。 |
-| 06 动画 | 已验证 | 选中卡片通过 Hero 进入详情。自动测试模拟 Reduce Motion，真机系统开关未复核。 |
+| 06 动画 | 已验证 | iPhone 开启减弱动态效果后关闭 Hero，进入和返回的过渡时长均为 0 ms，关闭后恢复 500 ms。 |
 | 07 AI 使用 | 已记录 | [README 第 7 节](../README.md)及每次提交末行。[我的记录页脚](screenshots/05-journal.png)和商店页标明 AI 生成的插画及文字。 |
 | 08 诱导式设计 | 已实现 | [主动选择](screenshots/honest.png)与[默认勾选示例](screenshots/06-ethics.png)。可切换为主动同意，无真实通知或授权。发表时展示两种结果。 |
 | 09 期中对照 | 待确认 | 下表列三处可核实变化。现有资料无法证明老师同意换题。 |
@@ -36,7 +36,7 @@
 | 分层与共享 | [地址配置](../lib/config.dart) → [数据访问](../lib/data/recipe_repository.dart) → [共享状态](../lib/viewmodels/mix_match_view_model.dart)。详情、记录共用收藏和评价。 |
 | 输入与写入 | [偏好冲突](screenshots/conflict.png) · [评价必填](screenshots/form.png) · [新增](screenshots/feedback-added.png) · [修改](screenshots/review-changed.png)。[实际接口日志](server-test.txt)由隔离库生成。 |
 | 可靠性与易用性 | [两个扩展及取舍](menu.md)。已补测异常风味数据、失败后保留草稿、两版勾选对照和评价后改偏好。 |
-| 100 款版 | Flutter 与 Dart 分析、32 项 Flutter 测试、5 项服务器测试、Web 与 iOS 模拟器构建通过。外部搜索、详情、材料和 99 张照片实测成功。 |
+| 100 款版 | Flutter 与 Dart 分析、33 项 Flutter 测试、5 项服务器测试、Web 与 iOS 模拟器构建通过。外部搜索、详情、材料和 99 张照片实测成功。 |
 
 ## 중간 프로젝트와 비교한 세 가지 변화
 

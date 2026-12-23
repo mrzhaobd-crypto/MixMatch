@@ -146,6 +146,7 @@ class _JournalPageState extends State<JournalPage> {
                           if (v == 'edit') {
                             await showModalBottomSheet<void>(
                               context: context,
+                              sheetAnimationStyle: motionStyle(context),
                               isScrollControlled: true,
                               useSafeArea: true,
                               builder: (_) => ReviewForm(r, entry: j),
@@ -155,6 +156,7 @@ class _JournalPageState extends State<JournalPage> {
                           final make = tab == 2;
                           final yes = await showDialog<bool>(
                             context: context,
+                            animationStyle: motionStyle(context),
                             builder: (c) => AlertDialog(
                               title: Text(
                                 '${r.name} ${make ? "제작 기록" : "평가"} 삭제',

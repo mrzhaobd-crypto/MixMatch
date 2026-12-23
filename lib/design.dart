@@ -146,11 +146,15 @@ class Bound extends StatelessWidget {
   );
 }
 
+AnimationStyle? motionStyle(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null;
+
 void notice(BuildContext context, String text) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(duration: const Duration(seconds: 2), content: Text(text)),
+      snackBarAnimationStyle: motionStyle(context),
     );
 }
 

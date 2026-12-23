@@ -186,6 +186,7 @@ class _TastePageState extends State<TastePage> {
               .difference(selected)
         : <String>{};
     return ExpansionTile(
+      expansionAnimationStyle: motionStyle(context),
       tilePadding: EdgeInsets.zero,
       shape: const Border(),
       collapsedShape: const Border(),
@@ -384,6 +385,7 @@ class _TastePageState extends State<TastePage> {
                       group('제외 재료', list, draft.avoid, true, available: items),
                       group('선호 재료', list, draft.prefer, false),
                       ExpansionTile(
+                        expansionAnimationStyle: motionStyle(context),
                         tilePadding: EdgeInsets.zero,
                         shape: const Border(),
                         collapsedShape: const Border(),
@@ -420,6 +422,7 @@ class _TastePageState extends State<TastePage> {
                         label: const Text('영문 재료명 확인'),
                         onPressed: () => showModalBottomSheet<void>(
                           context: context,
+                          sheetAnimationStyle: motionStyle(context),
                           useSafeArea: true,
                           showDragHandle: true,
                           builder: (_) => const IngredientSheet(),

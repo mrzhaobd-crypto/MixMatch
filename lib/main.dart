@@ -19,6 +19,7 @@ class MixMatch extends StatelessWidget {
     create: (_) => MixMatchViewModel(repository ?? RecipeRepository()),
     child: MaterialApp(
       title: 'MixMatch',
+      builder: (_, child) => _MotionSettings(child: child!),
       debugShowCheckedModeBanner: false,
       locale: const Locale('ko'),
       supportedLocales: const [Locale('ko')],
@@ -27,6 +28,49 @@ class MixMatch extends StatelessWidget {
       home: const Shell(),
     ),
   );
+}
+
+// iOS의 동작 줄이기는 Android의 disableAnimations와 별도로 전달된다.
+class _MotionSettings extends StatefulWidget {
+  const _MotionSettings({required this.child});
+  final Widget child;
+
+  @override
+  State<_MotionSettings> createState() => _MotionSettingsState();
+}
+
+class _MotionSettingsState extends State<_MotionSettings>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAccessibilityFeatures() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
+    final data = MediaQuery.of(context);
+    final iosReduce = WidgetsBinding
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .reduceMotion;
+    return MediaQuery(
+      data: data.copyWith(
+        disableAnimations: data.disableAnimations || iosReduce,
+      ),
+      child: widget.child,
+    );
+  }
 }
 
 class Shell extends StatefulWidget {

@@ -134,6 +134,7 @@ class Detail extends StatelessWidget {
                       child: OutlinedButton.icon(
                         onPressed: () => showModalBottomSheet<void>(
                           context: context,
+                          sheetAnimationStyle: motionStyle(context),
                           useSafeArea: true,
                           isScrollControlled: true,
                           backgroundColor: night,
@@ -310,6 +311,7 @@ class _OriginalState extends State<Original> {
 
   @override
   Widget build(BuildContext context) => ExpansionTile(
+    expansionAnimationStyle: motionStyle(context),
     tilePadding: EdgeInsets.zero,
     title: const Text('TheCocktailDB 원문 보기'),
     subtitle: const Text('추천에는 위의 한국어 레시피만 사용해요. 원문 재료는 다를 수 있어요.'),

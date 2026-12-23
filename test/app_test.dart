@@ -207,6 +207,39 @@ void main() {
     expect(find.text('조건에 맞는 칵테일이 없어요'), findsOneWidget);
     await shot(t, 'empty');
   });
+  testWidgets('iOS Reduce Motion changes live without resetting the app', (
+    t,
+  ) async {
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await start(t, Sandbox());
+    await t.pumpAndSettle();
+    expect(find.byType(Hero), findsWidgets);
+    await tap(t, '취향으로 찾기');
+    await tap(t, '추천 보기');
+    t.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    await t.pumpAndSettle();
+    expect(find.byType(Hero), findsNothing);
+    await tap(t, '팔로마');
+    final page = t.element(find.text('레시피'));
+    final route = ModalRoute.of(page)!;
+    expect(route.transitionDuration, Duration.zero);
+    expect(route.reverseTransitionDuration, Duration.zero);
+    expect(find.byType(Hero), findsNothing);
+    await tap(t, '저장하기');
+    Navigator.of(page).pop();
+    await t.pumpAndSettle();
+    t.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: false);
+    await t.pumpAndSettle();
+    expect(find.byType(Hero), findsWidgets);
+    await tap(t, '팔로마');
+    expect(find.text('저장됨'), findsOneWidget);
+    expect(
+      ModalRoute.of(t.element(find.text('레시피')))!.transitionDuration,
+      greaterThan(Duration.zero),
+    );
+  });
   testWidgets('small screen, reduce motion and conflicting ingredients', (
     t,
   ) async {
