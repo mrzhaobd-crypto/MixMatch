@@ -17,10 +17,10 @@
 | 09 期中对照 | 待确认 | 下表列三处可核实变化。现有资料无法证明老师同意换题。 |
 | 10 两张图 | 已绘制 | [README 第 4 节](../README.md) 的架构与数据流 Mermaid 图。 |
 | 11 真人试用 | 待实测 | [匿名记录表](user-test.md)。课程收集 2–3 人反馈，原目标需 5 名成人，其中 4 人在 180 秒内达标。 |
-| 12 提交过程 | 本地可查 | 用 `git log --format="%h %an %s"` 核对作者与每个阶段。 |
-| 13 AI 末行 | 本地可查 | 用 `git log --format=%B` 核对工具、采纳、修改和舍弃。 |
+| 12 提交过程 | 提交可查 | 用 `git log --format="%h %an %s"` 核对作者与每个阶段。 |
+| 13 AI 末行 | 提交可查 | 用 `git log --format=%B` 核对工具、采纳、修改和舍弃。 |
 | 14 五份文件 | 已齐 | [README](../README.md)、[AGENTS](../AGENTS.md)、[goal](goal.md)、[menu](menu.md)、[progress](progress.md)。 |
-| 15 版本 | 标签待更新 | [main](https://github.com/mrzhaobd-crypto/MixMatch/tree/main) 包含 100 款配方。[v2.0](https://github.com/mrzhaobd-crypto/MixMatch/tree/v2.0) 仍指向 25 款版 `ab7f4a7`，尚未对应最新构建。 |
+| 15 版本 | 100 款提交版 | [main](https://github.com/mrzhaobd-crypto/MixMatch/tree/main) 与 [v2.0](https://github.com/mrzhaobd-crypto/MixMatch/tree/v2.0) 对应同一次提交。完整克隆后执行 `./tool/review.sh` 可核对。 |
 | 16 来源和隐私 | 已检查项目 | 依赖和图片来源见 README。私有数据库和设备信息未打包。对外分享前另查视频通知、测试中个人资料及 Git 作者邮箱。 |
 | 17 发表 | 待本人完成 | 演示文稿需同步最新验证结果。正式版须在 6 分钟内，含本人声音、幻灯片与真机画面。提交部分公开的 YouTube 链接及 PPT 或 PDF。 |
 | 18 回看 | 待录制后完成 | 全程检查声音、文字、操作和链接访问。 |

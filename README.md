@@ -1,6 +1,6 @@
 # MixMatch · 내 취향으로 찾는 칵테일
 
-**현재 버전** · `main`에는 레시피 100개와 풍미 정보가 있다. [v2.0](https://github.com/mrzhaobd-crypto/MixMatch/tree/v2.0)은 레시피 25개를 포함한 이전 버전이다. 100개 버전을 실행하려면 `main`에서 앱과 서버를 함께 받아 [실행 방법](#6-실행-방법)을 따른다.
+**기말 제출본** · [v2.0](https://github.com/mrzhaobd-crypto/MixMatch/tree/v2.0)에는 레시피 100개와 각 레시피의 풍미 정보가 포함되어 있다. 같은 버전의 앱과 서버를 함께 사용한다. [실행 방법](#6-실행-방법)
 
 [디자인 기준](docs/design-system.md) · [검증 결과](docs/validation.md) · [제출 항목 점검](docs/audit.md)
 
@@ -107,12 +107,14 @@ Flutter 테스트 32건과 독립 서버 테스트 5건을 통과했다. [입력
 
 ## 6. 실행 방법
 
-Flutter 3.47.5 / Dart 3.13.4, Node 24, json-server 0.17.4에서 확인했다.
+Flutter 3.47.5 / Dart 3.13.4, Node.js 24, npm 11, json-server 0.17.4에서 확인했다. [Node.js](https://nodejs.org/)와 npm을 설치한 뒤 새 터미널에서 아래 명령을 실행한다. macOS에서는 사용자 경로 `~/.local/bin`도 지원한다.
 처음 실행하면 서버가 [초기 데이터](server/db.seed.json)를 복사해 로컬에 `server/db.json`을 만든다. 사용자의 취향과 기록이 저장되는 이 파일은 Git에서 제외한다.
 
 새로 복제한 환경에서는 아래 명령으로 준비한다.
 
 ```sh
+node --version
+npm --version
 flutter pub get
 cd server
 npm ci
@@ -153,4 +155,4 @@ node server/start.cjs
 
 [가상 스토어](docs/store.png) · [실기기 설치 확인](docs/ios-install.txt) · [익명 관찰 양식](docs/user-test.md) · [中文启动说明](docs/如何运行.md)
 
-의존성 테스트와 웹 빌드는 `./tool/check.sh`로 실행하고, 화면 캡처 후 `flutter test tool/store_page.dart`로 스토어 시안을 재생성한다.
+`./tool/check.sh`는 분석, 테스트와 웹 빌드를 실행한다. Git으로 전체 이력을 복제한 뒤 제출 태그를 확인하려면 `./tool/review.sh`를 실행한다. 이 검사는 커밋 작성자와 AI 기록을 저장소에서 직접 읽으므로 검토자의 Git 이름 설정이 필요 없다. 스토어 시안 재생성은 [검증 문서](docs/validation.md)를 따른다.

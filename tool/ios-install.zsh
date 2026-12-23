@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 if [[ -d "$HOME/Downloads/Xcode.app" ]]; then export DEVELOPER_DIR="$HOME/Downloads/Xcode.app/Contents/Developer"; fi
-export PATH="$PATH:/Applications/Codex.app/Contents/Resources:/opt/homebrew/bin:/usr/local/bin:$HOME/flutter/flutter/bin"
+export PATH="$HOME/.local/bin:$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/flutter/flutter/bin"
 if [[ $# -ne 1 ]]; then echo 'Usage: tool/ios-install.zsh <paired-device-identifier>';exit 2;fi
 device="$1"
 team=${DEVELOPMENT_TEAM:-$(security find-certificate -c "Apple Development" -p |openssl x509 -noout -subject -nameopt sep_multiline |awk -F= '/OU=/ {print $2;exit}')}

@@ -18,7 +18,7 @@ PATCH feedback/2 200
 {"request":{"rating":"너무 달아요","memo":"  수정  "},"response":{"recipeId":3,"rating":"너무 달아요","memo":"수정","drinkId":"17212","id":2}}
 DELETE feedback/1 200
 POST makes 201
-{"request":{"recipeId":3,"created":"2026-12-23T07:03:47.749Z"},"response":{"recipeId":3,"created":"2026-12-23T07:03:47.749Z","id":1}}
+{"request":{"recipeId":3,"created":"2026-12-23T09:36:52.684Z"},"response":{"recipeId":3,"created":"2026-12-23T09:36:52.684Z","id":1}}
 GET preferences 200
 GET favorites 200
 GET feedback 200
@@ -26,15 +26,16 @@ RESTART {"preferences":{"id":1,"sweet":4,"sour":4,"light":true,"fizz":true,"pref
 GET makes 200
 DELETE makes/1 200
 GET makes 200
-✔ private test DB: migration, validation, CRUD and restart (172.572875ms)
-✔ QR pairing rejects unpaired addresses and grants only the first phone (10.144291ms)
-✔ catalog: upstream failure, retry, ingredient intersection and missing detail (8.339ms)
-✔ 25 → 100: immutable IDs, backup, user tables preserved across restart (11.617667ms)
-ℹ tests 4
+✔ private test DB: migration, validation, CRUD and restart (205.523625ms)
+✔ QR pairing rejects unpaired addresses and grants only the first phone (2.340458ms)
+✔ catalog: upstream failure, retry, ingredient intersection and missing detail (12.859458ms)
+✔ 25 → 100: immutable IDs, backup, user tables preserved across restart (8.759583ms)
+✔ invalid local IDs never modify an existing DB or start migration (4.993625ms)
+ℹ tests 5
 ℹ suites 0
-ℹ pass 4
+ℹ pass 5
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 317.21025
+ℹ duration_ms 446.012542

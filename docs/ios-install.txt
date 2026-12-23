@@ -1,4 +1,4 @@
-MixMatch · 2026-12-23 KST
+MixMatch · 2026-12-23 KST · 이전 25개 버전의 실기기 기록 (100개 버전 제외)
 Xcode 27.2 · iPhone 16 Pro Max · iOS 27.2.1
 설치 후 devicectl device info apps에서 앱 하나만 조회한 결과. 개인 식별자는 제외했다.
 MixMatch   dev.mixmatch.gai3008.mixmatch2026   2.0.0   1

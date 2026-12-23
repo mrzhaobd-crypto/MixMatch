@@ -4,7 +4,7 @@
     "label":"MixMatch server","type":"process","command":"node",
     "args":["${workspaceFolder}/server/launch.cjs"],
     "isBackground":true,
-    "options":{"env":{"PATH":"/Applications/Codex.app/Contents/Resources:${env:PATH}"}},
+    "osx":{"options":{"env":{"PATH":"${env:HOME}/.local/bin:${env:PATH}:/opt/homebrew/bin:/usr/local/bin"}}},
     "problemMatcher":{"owner":"mixmatch","pattern":{"regexp":"^(ERROR): (.*)$","message":2},
       "background":{"activeOnStart":true,"beginsPattern":"Starting MixMatch","endsPattern":"MixMatch ready"}}
   }]
