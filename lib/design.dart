@@ -386,7 +386,7 @@ class Primary extends StatelessWidget {
   );
 }
 
-const credit = '성인용 · 사진 TheCocktailDB · MixMatch 삽화·설명 (AI 활용)';
+const credit = '사진 TheCocktailDB · MixMatch 삽화·설명';
 
 // 모든 술에 같은 5칸 척도를 사용한다. 차이는 색뿐 아니라 숫자와 설명으로 읽을 수 있다.
 class FlavorScale extends StatelessWidget {
