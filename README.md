@@ -96,7 +96,7 @@ flowchart LR
 
 [중간 과제와의 차이 및 19개 항목 점검](docs/audit.md) · [실제 HTTP 요청·응답 기록](docs/screenshots/api.png)
 
-100개 버전은 웹과 iOS 시뮬레이터에서 실행했다. 실기기 확인은 이전 25개 버전의 기록이다. iPhone 16 Pro Max에서 2.0.0 (3)을 실행했다. 전용 서버에서 취향 수정과 저장 목록의 추가·해제를 확인했다. [빌드별 실기기 기록](docs/ios-install.txt). 기기에서 재실행 후 복원 여부와 30초 영상은 별도 확인 대상이다. 성인 사용자 관찰은 아직 진행하지 않았다.
+100개 레시피 버전을 웹, iOS 시뮬레이터와 iPhone 16 Pro Max에서 실행했다. [빌드 7의 설치 및 실행 기록](docs/ios-install.txt)에서 레시피·풍미·취향·즐겨찾기·평가·제작 기록 조회를 확인할 수 있다. 실기기에서 저장 후 다시 열어 보는 과정과 30초 영상은 별도로 확인해야 한다. 성인 사용자 관찰은 아직 진행하지 않았다.
 
 Flutter 테스트 32건과 독립 서버 테스트 5건을 통과했다. [입력 오류](docs/screenshots/form.png) · [기본 미선택](docs/screenshots/honest.png) · [사전 선택](docs/screenshots/06-ethics.png)
 

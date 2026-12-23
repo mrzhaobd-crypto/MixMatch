@@ -1,3 +1,17 @@
+MixMatch 2.0.0 (7) · 2026-12-23 KST · 레시피 100개
+iPhone 16 Pro Max · 기존 앱에 덮어쓰기 설치
+codesign --verify --deep --strict   PASS
+설치 전 2.0.0 (6) → 설치 후 devicectl 조회 2.0.0 (7)
+앱 실행 성공. 실행 후 전용 서버에서 다음 응답을 확인했다.
+GET recipes 200
+GET flavorProfiles 200
+GET preferences 200
+GET favorites 200
+GET feedback 200
+GET makes 200
+사진 조회도 HTTP 200을 확인했다. 기기에서의 쓰기와 재실행 후 복원은 이번 검사 범위에 포함하지 않았다.
+설치 사진과 30초 영상은 별도 증빙이다.
+
 MixMatch · 2026-12-23 KST · 이전 25개 버전의 실기기 기록 (100개 버전 제외)
 Xcode 27.2 · iPhone 16 Pro Max · iOS 27.2.1
 설치 후 devicectl device info apps에서 앱 하나만 조회한 결과. 개인 식별자는 제외했다.

@@ -200,6 +200,12 @@ class _JournalPageState extends State<JournalPage> {
             textAlign: TextAlign.center,
             style: font(12, 500, muted),
           ),
+          const SizedBox(height: 4),
+          Text(
+            '일부 삽화와 설명은 AI로 만들었어요.',
+            textAlign: TextAlign.center,
+            style: font(12, 500, muted),
+          ),
         ],
       ),
     );

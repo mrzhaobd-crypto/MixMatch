@@ -9,10 +9,10 @@
 | 01 问题 | 已写明 | [原计划与成功条件](goal.md)。第一口发现味道或口感不符合期望是规划中的旅程低点。 |
 | 02 五屏 | 已验证 | [流程截图](validation.md)与 [Flutter 测试](../test/app_test.dart)。 |
 | 03 技术与数据 | 已验证 | [六项实现](../README.md)、[四种状态](validation.md)、[写入日志画面](screenshots/api.png)、[跨进程重启](../test/http_test.dart)。 |
-| 04 真机 | 部分完成 | [安装结果](ios-install.txt)。100 款版尚待真机安装。旧版构建 4 已安装，锁屏时未能启动。构建 3 已启动，确认偏好与收藏写入。仍需本人拍安装照片和 30 秒视频，重开核对记录。 |
+| 04 真机 | 部分完成 | [100 款版 Build 7](ios-install.txt) 已在 iPhone 16 Pro Max 上安装并启动，六类数据读取成功。仍需本人拍安装照片、录制 30 秒视频并核对重开后的记录。 |
 | 05 商店页 | 已制作 | [含三张界面的虚拟商店图](store.png)。 |
 | 06 动画 | 已验证 | 选中卡片通过 Hero 进入详情。自动测试模拟 Reduce Motion，真机系统开关未复核。 |
-| 07 AI 使用 | 已记录 | [README 第 7 节](../README.md)及每次提交末行。App 和商店页标注 AI 生成的插画及文字。 |
+| 07 AI 使用 | 已记录 | [README 第 7 节](../README.md)及每次提交末行。[我的记录页脚](screenshots/05-journal.png)和商店页标明 AI 生成的插画及文字。 |
 | 08 诱导式设计 | 已实现 | [主动选择](screenshots/honest.png)与[默认勾选示例](screenshots/06-ethics.png)。可切换为主动同意，无真实通知或授权。发表时展示两种结果。 |
 | 09 期中对照 | 待确认 | 下表列三处可核实变化。现有资料无法证明老师同意换题。 |
 | 10 两张图 | 已绘制 | [README 第 4 节](../README.md) 的架构与数据流 Mermaid 图。 |

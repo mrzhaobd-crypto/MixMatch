@@ -124,6 +124,8 @@ void main() {
     await start(t, api);
     await t.pumpAndSettle();
     expect(find.text('팔로마'), findsOneWidget);
+    final disclosure = find.text('일부 삽화와 설명은 AI로 만들었어요.');
+    expect(disclosure, findsNothing);
     await shot(t, '01-home');
     await tap(t, '취향으로 찾기');
     await shot(t, '02-taste');
@@ -154,6 +156,11 @@ void main() {
     await t.pump(const Duration(seconds: 3));
     await t.pumpAndSettle();
     expect(find.text('저장한 레시피 1'), findsOneWidget);
+    expect(disclosure, findsOneWidget);
+    expect(
+      t.getTopLeft(disclosure).dy,
+      greaterThan(t.getBottomLeft(find.text(credit)).dy),
+    );
     await shot(t, '05-journal');
     await tap(t, '제작 1');
     expect(find.text('팔로마'), findsOneWidget);
