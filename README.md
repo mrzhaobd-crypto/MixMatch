@@ -96,7 +96,7 @@ flowchart LR
 
 iPhone 16 Pro Max에서 2.0.0 (3)을 실행했다. 전용 서버에서 취향 수정과 저장 목록의 추가·해제를 확인했다. [빌드별 실기기 기록](docs/ios-install.txt). 기기에서 재실행 후 복원 여부와 30초 영상은 별도 확인 대상이다. 성인 사용자 관찰은 아직 진행하지 않았다.
 
-Flutter 테스트 25건과 독립 서버 테스트 4건을 통과했다. [입력 오류](docs/screenshots/form.png) · [기본 미선택](docs/screenshots/honest.png) · [사전 선택](docs/screenshots/06-ethics.png)
+Flutter 테스트 32건과 독립 서버 테스트 5건을 통과했다. [입력 오류](docs/screenshots/form.png) · [기본 미선택](docs/screenshots/honest.png) · [사전 선택](docs/screenshots/06-ethics.png)
 
 [테스트 안내 및 한계](docs/validation.md) · [개발 기록](docs/progress.md)
 

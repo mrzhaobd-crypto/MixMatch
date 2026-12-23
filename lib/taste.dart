@@ -7,7 +7,12 @@ import 'design.dart';
 import 'detail.dart';
 
 class TastePage extends StatefulWidget {
-  const TastePage({super.key, required this.openJournal});
+  const TastePage({
+    super.key,
+    required this.openJournal,
+    required this.tabRevision,
+  });
+  final ValueGetter<int> tabRevision;
   final VoidCallback openJournal;
   @override
   State<TastePage> createState() => _TastePageState();
@@ -17,6 +22,7 @@ class _TastePageState extends State<TastePage> {
   final key = GlobalKey<FormState>();
   late Taste draft = context.read<MixMatchViewModel>().taste.copy();
   bool more = false;
+  bool reviewingDefaults = false;
   final filters = <String, String>{};
   String? error;
   final scroll = ScrollController();
@@ -34,8 +40,14 @@ class _TastePageState extends State<TastePage> {
     setState(() => error = null);
     try {
       final vm = context.read<MixMatchViewModel>();
+      // IndexedStack은 탭을 떠나도 mounted 상태다. 저장만 완료하고 이전 화면을 열지 않는다.
+      final visit = widget.tabRevision();
       await vm.saveTaste(draft);
-      if (!mounted) return;
+      if (!mounted ||
+          visit != widget.tabRevision() ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
       final journal = await go<bool>(context, Results(vm.taste.copy()));
       if (mounted && journal == true) widget.openJournal();
     } catch (_) {
@@ -140,12 +152,39 @@ class _TastePageState extends State<TastePage> {
     ),
   );
 
+  // 이름이 비슷해도 별개의 재료다. 사용자가 직접 고른 항목만 제외한다.
+  static const related = {
+    '민트': ['민트리큐르'],
+    '커피': ['커피리큐르', '에스프레소'],
+    '체리': ['체리브랜디'],
+    '올리브': ['올리브절임물'],
+    '레몬': ['레몬라임소다'],
+    '라임': ['레몬라임소다'],
+    '꿀': ['꿀시럽'],
+  };
+
+  void toggleIngredient(Set<String> picked, String item) {
+    setState(() {
+      if (!picked.add(item)) picked.remove(item);
+      if (draft.owned.isEmpty) draft.onlyOwned = false;
+    });
+    key.currentState?.validate();
+  }
+
   Widget group(
     String title,
     List<String> options,
     Set<String> selected,
-    bool exclude,
-  ) {
+    bool exclude, {
+    Set<String> available = const {},
+  }) {
+    final suggestions = exclude
+        ? selected
+              .expand((v) => related[v] ?? const <String>[])
+              .where(available.contains)
+              .toSet()
+              .difference(selected)
+        : <String>{};
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
       shape: const Border(),
@@ -174,7 +213,22 @@ class _TastePageState extends State<TastePage> {
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (exclude)
-          Text('제외 재료가 들어간 레시피는 추천하지 않아요.', style: font(13, 500, muted)),
+          Text('선택한 이름과 같은 재료만 추천에서 제외해요.', style: font(13, 500, muted)),
+        if (suggestions.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text('관련 재료도 제외할까요?', style: font(14, 650, gold)),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final item in suggestions)
+                ActionChip(
+                  label: Text('$item도 제외'),
+                  avatar: const Icon(Icons.add, size: 16),
+                  onPressed: () => toggleIngredient(selected, item),
+                ),
+            ],
+          ),
+        ],
         ingredients(title, options, selected, exclude),
         TextButton.icon(
           onPressed: () => setState(() => more = !more),
@@ -223,13 +277,7 @@ class _TastePageState extends State<TastePage> {
               ChipChoice(
                 item,
                 picked.contains(item),
-                () {
-                  setState(() {
-                    if (!picked.add(item)) picked.remove(item);
-                    if (draft.owned.isEmpty) draft.onlyOwned = false;
-                  });
-                  key.currentState?.validate();
-                },
+                () => toggleIngredient(picked, item),
                 exclude: exclude,
                 group: label,
               ),
@@ -242,6 +290,15 @@ class _TastePageState extends State<TastePage> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<MixMatchViewModel>();
+    if (vm.needsTasteRecovery && !reviewingDefaults) {
+      return Message(
+        icon: Icons.tune_rounded,
+        title: '저장된 취향을 확인할 수 없어요',
+        body: '확인 가능한 제외 재료는 유지합니다. 나머지는 기본값으로 열고, 재료를 확인한 뒤 추천 보기를 누르면 저장됩니다.',
+        action: '기본값으로 다시 설정',
+        onTap: () => setState(() => reviewingDefaults = true),
+      );
+    }
     final items = {
       '민트',
       '라임',
@@ -324,7 +381,7 @@ class _TastePageState extends State<TastePage> {
                         (v) => draft.fizz = v,
                       ),
                       const Divider(color: edge),
-                      group('제외 재료', list, draft.avoid, true),
+                      group('제외 재료', list, draft.avoid, true, available: items),
                       group('선호 재료', list, draft.prefer, false),
                       ExpansionTile(
                         tilePadding: EdgeInsets.zero,

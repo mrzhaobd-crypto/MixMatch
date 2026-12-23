@@ -48,16 +48,18 @@ class _JournalPageState extends State<JournalPage> {
               ),
               title: Text('내 취향 수정', style: font(17, 750, gold)),
               subtitle: Text(
-                [
-                  '단맛 ${t.sweet}',
-                  '신맛 ${t.sour}',
-                  '쓴맛 ${t.bitter}',
-                  if (t.owned.isNotEmpty) '보유 ${t.owned.length}개',
-                  if (t.light != null) t.light! ? '산뜻함' : '진함',
-                  if (t.fizz != null) t.fizz! ? '탄산 있음' : '탄산 없음',
-                  if (t.prefer.isNotEmpty) '${t.prefer.join(", ")} 선호',
-                  if (t.avoid.isNotEmpty) '${t.avoid.join(", ")} 제외',
-                ].join(' · '),
+                vm.needsTasteRecovery
+                    ? '저장된 취향을 다시 확인해 주세요.'
+                    : [
+                        '단맛 ${t.sweet}',
+                        '신맛 ${t.sour}',
+                        '쓴맛 ${t.bitter}',
+                        if (t.owned.isNotEmpty) '보유 ${t.owned.length}개',
+                        if (t.light != null) t.light! ? '산뜻함' : '진함',
+                        if (t.fizz != null) t.fizz! ? '탄산 있음' : '탄산 없음',
+                        if (t.prefer.isNotEmpty) '${t.prefer.join(", ")} 선호',
+                        if (t.avoid.isNotEmpty) '${t.avoid.join(", ")} 제외',
+                      ].join(' · '),
                 style: font(14, 500),
               ),
               trailing: const Icon(Icons.chevron_right),

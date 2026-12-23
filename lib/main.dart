@@ -37,8 +37,16 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int tab = 0;
+  int tabRevision = 0;
   Future<List<Recipe>>? loading;
-  void select(int i) => setState(() => tab = i);
+  void select(int i) {
+    if (tab == i) return;
+    setState(() {
+      tab = i;
+      tabRevision++;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
@@ -68,7 +76,10 @@ class _ShellState extends State<Shell> {
           }
           final pages = [
             HomePage(onTaste: () => select(1)),
-            TastePage(openJournal: () => select(2)),
+            TastePage(
+              openJournal: () => select(2),
+              tabRevision: () => tabRevision,
+            ),
             JournalPage(edit: () => select(1), explore: () => select(0)),
           ];
           return IndexedStack(index: tab, children: pages);

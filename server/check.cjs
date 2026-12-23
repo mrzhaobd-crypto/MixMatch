@@ -102,3 +102,17 @@ test('25 → 100: immutable IDs, backup, user tables preserved across restart',t
  assert.throws(()=>createApp(file),/Unexpected/);
  assert.equal(fs.readFileSync(file,'utf8'),conflict);
 });
+test('invalid local IDs never modify an existing DB or start migration',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mm-id-')),file=path.join(dir,'db.json');
+ t.after(()=>fs.rmSync(dir,{recursive:true}));
+ const seed=require('./db.seed.json');
+ for(const version of [2,seed.meta.version]){
+  for(const id of [1,0,-1,'2',null]){
+   const raw=JSON.stringify({...seed,meta:{version},recipes:[seed.recipes[0],{...seed.recipes[1],id}]});
+   fs.writeFileSync(file,raw);
+   assert.throws(()=>createApp(file),/Invalid or duplicate recipe ID/);
+   assert.equal(fs.readFileSync(file,'utf8'),raw);
+   assert.deepEqual(fs.readdirSync(dir),['db.json']);
+  }
+ }
+});

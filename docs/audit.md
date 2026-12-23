@@ -36,7 +36,7 @@
 | 分层与共享 | [地址配置](../lib/config.dart) → [数据访问](../lib/data/recipe_repository.dart) → [共享状态](../lib/viewmodels/mix_match_view_model.dart)。详情、记录共用收藏和评价。 |
 | 输入与写入 | [偏好冲突](screenshots/conflict.png) · [评价必填](screenshots/form.png) · [新增](screenshots/feedback-added.png) · [修改](screenshots/review-changed.png)。[实际接口日志](server-test.txt)由隔离库生成。 |
 | 可靠性与易用性 | [两个扩展及取舍](menu.md)。已补测异常风味数据、失败后保留草稿、两版勾选对照和评价后改偏好。 |
-| 100 款版 | Flutter 与 Dart 分析、25 项 Flutter 测试、4 项服务器测试、Web 与 iOS 模拟器构建通过。外部搜索、详情、材料和 99 张照片实测成功。 |
+| 100 款版 | Flutter 与 Dart 分析、32 项 Flutter 测试、5 项服务器测试、Web 与 iOS 模拟器构建通过。外部搜索、详情、材料和 99 张照片实测成功。 |
 
 ## 중간 프로젝트와 비교한 세 가지 변화
 

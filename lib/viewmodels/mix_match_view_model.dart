@@ -17,11 +17,34 @@ class MixMatchViewModel extends ChangeNotifier {
       _bookmarks.map((row) => row['recipeId'] as int).toSet();
   int? _profileId;
   Taste taste = Taste();
+  bool needsTasteRecovery = false;
   bool saving = false;
   bool photos = true;
   void switchPhotos() {
     photos = !photos;
     notifyListeners();
+  }
+
+  // 이전 버전에는 bitter, owned, onlyOwned가 없을 수 있다.
+  Taste _readTaste(Json row, Set<String> available) {
+    for (final name in ['prefer', 'avoid', 'owned']) {
+      final values = name == 'owned' ? row[name] ?? const [] : row[name];
+      if (values is! List ||
+          values.any((v) => v is! String || !available.contains(v))) {
+        throw const FormatException('저장된 재료 오류');
+      }
+    }
+    if (row['sweet'] is! int ||
+        row['sour'] is! int ||
+        (row['bitter'] ?? 2) is! int ||
+        (row['onlyOwned'] ?? false) is! bool ||
+        (row['light'] != null && row['light'] is! bool) ||
+        (row['fizz'] != null && row['fizz'] is! bool)) {
+      throw const FormatException('저장된 취향 형식 오류');
+    }
+    final value = Taste.from(row);
+    if (!value.valid) throw const FormatException('저장된 취향 범위 오류');
+    return value;
   }
 
   Future<List<Recipe>> load() async {
@@ -33,12 +56,26 @@ class MixMatchViewModel extends ChangeNotifier {
       _repo.rows('makes'),
     ]);
     final profile = (data[1] as List<Json>).lastOrNull;
-    _profileId = profile?['id'];
-    taste = profile == null ? Taste() : Taste.from(profile);
+    final id = profile?['id'];
+    _profileId = id is int && id > 0 ? id : null;
+    catalog = data[0];
+    final available = catalog.expand((r) => r.ingredients.keys).toSet();
+    needsTasteRecovery = false;
+    try {
+      taste = profile == null ? Taste() : _readTaste(profile, available);
+    } on FormatException {
+      // 서버에는 쓰지 않고 다음 저장 전에 사용자가 복구할 항목을 확인한다.
+      final old = profile?['avoid'];
+      taste = Taste(
+        avoid: old is List
+            ? old.whereType<String>().where(available.contains).toSet()
+            : {},
+      );
+      needsTasteRecovery = true;
+    }
     _bookmarks = data[2];
     feedback = data[3];
     makes = data[4];
-    catalog = data[0];
     notifyListeners();
     return catalog;
   }
@@ -67,8 +104,13 @@ class MixMatchViewModel extends ChangeNotifier {
       next.toJson(),
       patch: id != null,
     );
+    final saved = _readTaste(
+      row,
+      catalog.expand((r) => r.ingredients.keys).toSet(),
+    );
     _profileId = row['id'];
-    taste = Taste.from(row);
+    taste = saved;
+    needsTasteRecovery = false;
   });
   // 서버가 성공을 반환한 다음에만 두 화면의 즐겨찾기를 바꾼다.
   Future<void> toggle(int id) => _write(() async {

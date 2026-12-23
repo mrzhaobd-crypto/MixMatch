@@ -16,12 +16,18 @@ import 'package:mixmatch/model.dart';
 class Sandbox {
   final Json db = jsonDecode(File('server/db.seed.json').readAsStringSync());
   bool fail = false;
+  Duration? preferenceDelay;
   String? failedRead;
   RecipeRepository repo() => RecipeRepository(
     base: 'http://local',
     networkPhotos: false,
     client: MockClient((req) async {
       final key = req.url.pathSegments.first;
+      if (key == 'preferences' &&
+          req.method == 'PATCH' &&
+          preferenceDelay != null) {
+        await Future<void>.delayed(preferenceDelay!);
+      }
       if (fail || (key == failedRead && req.method == 'GET')) {
         await Future<void>.delayed(const Duration(milliseconds: 600));
         return http.Response('offline', 503);
@@ -562,5 +568,132 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('일치하는 재료가 없어요.'), findsOneWidget);
     expect(find.text('보유 재료 · 1'), findsOneWidget);
+  });
+
+  for (final back in [false, true]) {
+    testWidgets('regression: delayed save after changing tabs, return=$back', (
+      t,
+    ) async {
+      final api = Sandbox()
+        ..preferenceDelay = const Duration(milliseconds: 1200);
+      await start(t, api);
+      await t.pumpAndSettle();
+      await tap(t, '취향 추천');
+      await tap(t, '진하게');
+      await t.tap(find.text('추천 보기'));
+      await t.pump(const Duration(milliseconds: 150));
+      await t.tap(find.text('내 기록'));
+      await t.pump(const Duration(milliseconds: 180));
+      expect(find.text('내 취향 수정'), findsOneWidget);
+      if (back) {
+        await t.tap(find.text('취향 추천'));
+        await t.pump();
+      }
+      await t.pump(const Duration(milliseconds: 1300));
+      await t.pumpAndSettle();
+      expect(api.db['preferences'].last['light'], isFalse);
+      expect(find.text('추천 결과'), findsNothing);
+      expect(find.text(back ? '취향 설정' : '내 취향 수정'), findsOneWidget);
+      if (back) {
+        api.preferenceDelay = null;
+        await tap(t, '추천 보기');
+        expect(find.text('추천 결과'), findsOneWidget);
+      }
+    });
+  }
+  testWidgets('regression: optional mint liqueur exclusion', (t) async {
+    final api = Sandbox();
+    await start(t, api, width: 340);
+    await t.pumpAndSettle();
+    await tap(t, '취향 추천');
+    await tap(t, '제외 재료');
+    await tap(t, '민트');
+    expect(find.text('민트리큐르도 제외'), findsOneWidget);
+    await Scrollable.ensureVisible(
+      t.element(find.text('제외 재료')),
+      alignment: 0.12,
+    );
+    await t.pumpAndSettle();
+    await shot(t, 'related-ingredients');
+    await tap(t, '민트리큐르도 제외');
+    expect(find.text('민트리큐르도 제외'), findsNothing);
+    await tap(t, '추천 보기');
+    expect(
+      api.db['preferences'].last['avoid'],
+      unorderedEquals(['민트', '민트리큐르']),
+    );
+    expect(find.text('팔로마'), findsOneWidget);
+  });
+  testWidgets('regression: invalid stored taste needs explicit recovery', (
+    t,
+  ) async {
+    final api = Sandbox();
+    final old = api.db['preferences'].last;
+    old['sweet'] = 6;
+    old['avoid'] = ['민트'];
+    final before = jsonEncode(api.db);
+    await start(t, api);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.text('팔로마'), findsOneWidget);
+    await tap(t, '취향 추천');
+    await shot(t, 'taste-recovery');
+    await tap(t, '기본값으로 다시 설정');
+    expect(t.widget<Slider>(find.byType(Slider).first).value, 2);
+    expect(jsonEncode(api.db), before);
+    await tap(t, '추천 보기');
+    expect(api.db['preferences'], hasLength(1));
+    expect(api.db['preferences'].single['sweet'], 2);
+    expect(api.db['preferences'].single['avoid'], ['민트']);
+    expect(find.text('추천 결과'), findsOneWidget);
+  });
+  test(
+    'regression: invalid and duplicate local recipe IDs are rejected',
+    () async {
+      for (final id in [1, 0, -1, '2', null]) {
+        final api = Sandbox();
+        api.db['recipes'][1]['id'] = id;
+        api.db['flavorProfiles'][1]['recipeId'] = id;
+        final repo = api.repo();
+        addTearDown(repo.close);
+        await expectLater(repo.recipes(), throwsFormatException);
+      }
+    },
+  );
+
+  test('regression: corrupted preferences never reach controls, legacy defaults remain', () async {
+    for (final patch in <Json>[
+      {'sour': 0},
+      {'bitter': '4'},
+      {'fizz': 7},
+      {'prefer': 5},
+      {
+        'owned': ['unknown'],
+      },
+      {
+        'avoid': ['라임'],
+        'prefer': ['라임'],
+      },
+      {'onlyOwned': true, 'owned': []},
+    ]) {
+      final api = Sandbox();
+      api.db['preferences'].last.addAll(patch);
+      final before = jsonEncode(api.db);
+      final vm = MixMatchViewModel(api.repo());
+      addTearDown(vm.dispose);
+      await vm.load();
+      expect(vm.needsTasteRecovery, isTrue);
+      expect(vm.taste.valid, isTrue);
+      expect(jsonEncode(api.db), before);
+    }
+    final api = Sandbox();
+    for (final k in ['bitter', 'owned', 'onlyOwned']) {
+      api.db['preferences'].last.remove(k);
+    }
+    final vm = MixMatchViewModel(api.repo());
+    addTearDown(vm.dispose);
+    await vm.load();
+    expect(vm.needsTasteRecovery, isFalse);
+    expect(vm.taste.bitter, 2);
   });
 }

@@ -55,13 +55,19 @@ class RecipeRepository {
       tags[id] = profile;
     }
     final seen = <String>{};
+    final recipeIds = <int>{};
     return groups.first.map((row) {
       final id = row['drinkId'];
+      final recipeId = row['id'];
       final tag = tags[id];
-      if (id is! String ||
+      if (recipeId is! int ||
+          recipeId <= 0 ||
+          !recipeIds.add(recipeId) ||
+          id is! String ||
           !seen.add(id) ||
           tag == null ||
-          tag['recipeId'] != row['id'] ||
+          tag['recipeId'] is! int ||
+          tag['recipeId'] != recipeId ||
           !['sweet', 'sour', 'bitter'].every((k) {
             final n = tag[k];
             return n is int && n >= 1 && n <= 5;
@@ -70,7 +76,8 @@ class RecipeRepository {
           tag['fizz'] is! bool) {
         throw const FormatException('레시피와 풍미 정보 불일치');
       }
-      return Recipe({...row, ...tag});
+      // 풍미 행 자체의 id가 즐겨찾기와 연결된 레시피 번호를 덮지 않도록 한다.
+      return Recipe({...row, ...tag, 'id': recipeId});
     }).toList();
   }
 

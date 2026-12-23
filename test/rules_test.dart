@@ -79,4 +79,23 @@ void main() {
       expect(available.rank(all), isNot(contains(r)));
     }
   });
+
+  test('민트리큐르는 명시적으로 추가한 경우에만 제외', () {
+    final t = Taste(
+      sweet: 5,
+      sour: 1,
+      bitter: 2,
+      light: false,
+      fizz: false,
+      avoid: {'민트'},
+    );
+    final exact = t.rank(all);
+    expect(exact, hasLength(96));
+    expect(exact.take(5).map((r) => r.id), contains(98));
+    t.avoid.add('민트리큐르');
+    expect(
+      t.rank(all).map((r) => r.id),
+      exact.where((r) => r.id != 90 && r.id != 98).map((r) => r.id),
+    );
+  });
 }

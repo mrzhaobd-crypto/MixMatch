@@ -1,12 +1,21 @@
 const path=require('node:path'),fs=require('node:fs');
 const json=require('json-server');
 const seed=require('./db.seed.json');
-const ids=new Set(seed.recipes.map(r=>r.id));
+function recipeIds(recipes){
+  const ids=new Set();
+  for(const r of recipes){
+    if(!Number.isSafeInteger(r.id)||r.id<=0||ids.has(r.id))throw Error('Invalid or duplicate recipe ID');
+    ids.add(r.id);
+  }
+  return ids;
+}
+const ids=recipeIds(seed.recipes);
 const ingredients=new Set(seed.recipes.flatMap(r=>Object.keys(r.ingredients)));
 function prepare(file){
   if(!fs.existsSync(file)) return fs.copyFileSync(path.join(__dirname,'db.seed.json'),file);
   const old=JSON.parse(fs.readFileSync(file));
   const version=old.meta?.version??1;
+  if(version===seed.meta.version||version===2)recipeIds(old.recipes);
   if(version===seed.meta.version)return;
   let upgraded;
   if(version===2 && ['preferences','favorites','makes','feedback'].every(k=>Array.isArray(old[k]))){
