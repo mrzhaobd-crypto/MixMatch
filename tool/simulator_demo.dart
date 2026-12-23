@@ -41,6 +41,12 @@ Future<void> main() async {
 
       await at(1800);
       await tap('취향으로 찾기');
+      await at(3650);
+      await Scrollable.ensureVisible(
+        find.text('제외 재료').first.evaluate().single,
+        alignment: .37,
+      );
+      await tap('제외 재료');
       await at(4400);
       await Scrollable.ensureVisible(
         find.text('민트').last.evaluate().single,

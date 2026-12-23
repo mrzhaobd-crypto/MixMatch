@@ -73,64 +73,90 @@ class _HomePageState extends State<HomePage> {
               },
         )
         .toList();
+    final feature = !search && category == '전체' && filtered.isNotEmpty;
     return Bound(
-      width: 1050,
+      width: 960,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.only(bottom: 26),
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text('MixMatch', style: brand(34)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: vm.photos ? '일러스트로 보기' : '실제 사진으로 보기',
+                  icon: Icon(
+                    vm.photos ? Icons.palette_outlined : Icons.photo_outlined,
+                  ),
+                  onPressed: vm.switchPhotos,
                 ),
-              ),
-              IconButton(
-                tooltip: vm.photos ? '일러스트로 보기' : '실제 사진으로 보기',
-                icon: Icon(
-                  vm.photos ? Icons.palette_outlined : Icons.photo_outlined,
-                  color: pine,
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('MixMatch', style: brand(30, ink)),
+                  ),
                 ),
-                onPressed: vm.switchPhotos,
-              ),
-              IconButton(
-                tooltip: search ? '검색 닫기' : '검색',
-                onPressed: () =>
-                    search ? reset() : setState(() => search = true),
-                icon: Icon(
-                  search ? Icons.close_rounded : Icons.search_rounded,
-                  size: 28,
-                  color: pine,
+                IconButton(
+                  tooltip: search ? '검색 닫기' : '검색',
+                  icon: Icon(
+                    search ? Icons.close_rounded : Icons.search_rounded,
+                    size: 26,
+                  ),
+                  onPressed: () =>
+                      search ? reset() : setState(() => search = true),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
           if (search)
-            TextField(
-              autofocus: true,
-              controller: controller,
-              maxLength: 55,
-              textInputAction: TextInputAction.done,
-              onChanged: (s) => setState(() {
-                query = s;
-                online = null;
-                onlineQuery = null;
-              }),
-              decoration: const InputDecoration(
-                counterText: '',
-                prefixIcon: Icon(Icons.search),
-                hintText: '이름이나 재료를 검색하세요',
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
+              child: TextField(
+                autofocus: true,
+                controller: controller,
+                maxLength: 55,
+                textInputAction: TextInputAction.done,
+                onChanged: (s) => setState(() {
+                  query = s;
+                  online = null;
+                  onlineQuery = null;
+                }),
+                decoration: const InputDecoration(
+                  counterText: '',
+                  prefixIcon: Icon(Icons.search),
+                  hintText: '이름이나 재료를 검색하세요',
+                ),
               ),
             )
-          else
-            BannerArt(onTap: widget.onTaste),
+          else ...[
+            if (feature) FeaturedDrink(filtered.first),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+              child: FilledButton(
+                onPressed: widget.onTaste,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 4),
+                    const Icon(Icons.tune_rounded, size: 21),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text('취향으로 찾기', style: font(16, 750, night)),
+                    ),
+                    const Icon(Icons.arrow_forward_rounded, size: 22),
+                    const SizedBox(width: 4),
+                  ],
+                ),
+              ),
+            ),
+          ],
           if (search && query.trim().isNotEmpty) ...[
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                ),
                 onPressed: lookup,
                 icon: const Icon(Icons.travel_explore),
                 label: const Text('TheCocktailDB에서 영문명 검색'),
@@ -171,46 +197,57 @@ class _HomePageState extends State<HomePage> {
                 },
               ),
           ],
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Text(
-              vm.photos
-                  ? '사진 · TheCocktailDB   /   AI 생성 삽화·설명'
-                  : 'AI 생성 삽화·설명',
-              style: font(12, 450, muted),
+          if (search)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
+              child: Text('검색 결과  ${filtered.length}', style: font(19, 750)),
             ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Flexible(
-                child: Text(
-                  search ? '검색 결과' : '칵테일 둘러보기',
-                  style: font(21, 800),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text('${filtered.length}', style: font(16, 650, muted)),
-            ],
-          ),
-          const SizedBox(height: 10),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Row(
               children: [
                 for (final item in categories)
                   Padding(
-                    padding: const EdgeInsets.only(right: 7),
-                    child: ChipChoice(
-                      item,
-                      category == item,
-                      () => setState(() => category = item),
+                    padding: const EdgeInsets.only(right: 18),
+                    child: Semantics(
+                      button: true,
+                      selected: category == item,
+                      child: InkWell(
+                        onTap: () => setState(() => category = item),
+                        child: Container(
+                          alignment: Alignment.center,
+                          constraints: const BoxConstraints(
+                            minHeight: 48,
+                            minWidth: 44,
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(
+                                color: category == item
+                                    ? gold
+                                    : Colors.transparent,
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            item,
+                            style: font(
+                              15,
+                              category == item ? 750 : 520,
+                              category == item ? gold : muted,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const Divider(height: 1),
           if (filtered.isEmpty)
             Message(
               icon: Icons.search_off,
@@ -220,7 +257,13 @@ class _HomePageState extends State<HomePage> {
               onTap: reset,
             )
           else
-            RecipeGrid(filtered, 'home'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: RecipeGrid(
+                feature ? filtered.skip(1).toList() : filtered,
+                'home',
+              ),
+            ),
           const SizedBox(height: 18),
           Text(
             credit,
@@ -233,101 +276,109 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-class BannerArt extends StatelessWidget {
-  const BannerArt({super.key, required this.onTap});
-  final VoidCallback onTap;
+// 첫 레시피를 사진으로 강조하되 목록 순서와 필터 결과는 그대로 유지한다.
+class FeaturedDrink extends StatelessWidget {
+  const FeaturedDrink(this.r, {super.key});
+  final Recipe r;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final wide = box.maxWidth >= 600;
-      final small = box.maxWidth < 340;
-      return Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: pine,
-          borderRadius: BorderRadius.circular(26),
-        ),
-        child: Stack(
-          alignment: Alignment.centerLeft,
-          children: [
-            Positioned(
-              right: wide ? 22 : -12,
-              top: 0,
-              bottom: 0,
-              width: wide ? box.maxWidth * .44 : box.maxWidth * .514,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  if (wide)
-                    Transform.translate(
-                      offset: const Offset(-80, 5),
-                      child: Transform.rotate(
-                        angle: -.18,
-                        child: Image.asset('assets/art/2.png', height: 205),
+  Widget build(BuildContext context) {
+    final tag = 'home-${r.id}';
+    return LayoutBuilder(
+      builder: (context, box) {
+        final h = (box.maxWidth * .78).clamp(250.0, 370.0);
+        final w = box.maxWidth;
+        return Material(
+          color: const Color(0xff10100f),
+          child: InkWell(
+            onTap: () => go(context, Detail(r, tag)),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Align(
+                    alignment: w > 620
+                        ? const Alignment(.65, 0)
+                        : Alignment.centerRight,
+                    child: ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (b) => const LinearGradient(
+                        colors: [
+                          Colors.transparent,
+                          Color(0x22000000),
+                          Colors.black,
+                        ],
+                        stops: [0, .22, .52],
+                      ).createShader(b),
+                      child: SizedBox(
+                        width: w > 620 ? h * 1.2 : w * .75,
+                        height: double.infinity,
+                        child: Art(r, hero: tag, radius: 0, spotlight: true),
                       ),
                     ),
-                  Transform.translate(
-                    offset: Offset(wide ? 55 : 0, 0),
-                    child: Image.asset(
-                      'assets/art/hero.png',
-                      fit: BoxFit.contain,
-                      height: wide ? 256 : 207,
+                  ),
+                ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: .52),
+                        ],
+                        stops: const [.56, 1],
+                      ),
                     ),
                   ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: wide ? 32 : 23,
-                horizontal: wide
-                    ? 38
-                    : small
-                    ? 16
-                    : 21,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Taste Finder',
-                    style: brand(wide ? 24 : 18, const Color(0xffffc493)),
-                  ),
-                  const SizedBox(height: 7),
-                  Text(
-                    '오늘은 어떤 맛이\n끌리세요?',
-                    style: font(
-                      wide
-                          ? 34
-                          : small
-                          ? 21
-                          : 25,
-                      800,
-                      paper,
-                    ).copyWith(height: 1.24, letterSpacing: -.9),
-                  ),
-                  const SizedBox(height: 21),
-                  FilledButton.icon(
-                    onPressed: onTap,
-                    iconAlignment: IconAlignment.end,
-                    icon: const Icon(Icons.arrow_forward_rounded, size: 17),
-                    label: Text('취향으로 찾기', style: font(14, 800, pine)),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xffffdfaf),
-                      foregroundColor: pine,
-                      shape: const StadiumBorder(),
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: h),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      w > 620 ? 52 : 22,
+                      44,
+                      w * .48,
+                      24,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(r.en, style: brand(42, ink)),
+                        ),
+                        Text(r.name, style: font(22, 730)),
+                        const SizedBox(height: 8),
+                        Text(
+                          r.ingredients.keys.take(3).join(' · '),
+                          style: font(14, 510, ink),
+                        ),
+                        const SizedBox(height: 22),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 9,
+                          children: [
+                            Text('레시피 보기', style: font(15, 720, gold)),
+                            const Icon(
+                              Icons.arrow_forward_rounded,
+                              color: gold,
+                              size: 19,
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+                Positioned(right: 12, top: 10, child: SaveIcon(r)),
+              ],
             ),
-          ],
-        ),
-      );
-    },
-  );
+          ),
+        );
+      },
+    );
+  }
 }
 
 class RecipeGrid extends StatelessWidget {
@@ -337,20 +388,15 @@ class RecipeGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final count = box.maxWidth > 830
-          ? 4
-          : box.maxWidth > 555
-          ? 3
-          : box.maxWidth >= 270
-          ? 2
-          : 1;
+      final two =
+          box.maxWidth >= 690 &&
+          MediaQuery.textScalerOf(context).scale(16) < 21;
       return Wrap(
-        spacing: 14,
-        runSpacing: 22,
+        spacing: 28,
         children: [
           for (final r in recipes)
             SizedBox(
-              width: (box.maxWidth - (count - 1) * 14) / count,
+              width: two ? (box.maxWidth - 28) / 2 : box.maxWidth,
               child: RecipeCard(r, source),
             ),
         ],
@@ -367,26 +413,32 @@ class RecipeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tag = '$source-${r.id}';
     return InkWell(
-      borderRadius: BorderRadius.circular(22),
       onTap: () => go(context, Detail(r, tag)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AspectRatio(
-            aspectRatio: 1.09,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Art(r, hero: tag),
-                Positioned(top: 0, right: 0, child: SaveIcon(r)),
-              ],
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: edge)),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          children: [
+            SizedBox.square(
+              dimension: 66,
+              child: Art(r, hero: tag, radius: 33),
             ),
-          ),
-          const SizedBox(height: 10),
-          Text(r.name, style: font(17, 800)),
-          const SizedBox(height: 3),
-          Text('${r.base}  ·  ${r.tag}', style: font(13, 500, muted)),
-        ],
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(r.name, style: font(17, 720)),
+                  const SizedBox(height: 5),
+                  Text('${r.base} · ${r.tag}', style: font(14, 480, muted)),
+                ],
+              ),
+            ),
+            SaveIcon(r),
+          ],
+        ),
       ),
     );
   }

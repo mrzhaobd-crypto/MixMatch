@@ -29,8 +29,7 @@ class _JournalPageState extends State<JournalPage> {
         children: [
           Row(
             children: [
-              Text('내 기록', style: font(27, 850)),
-              const Spacer(),
+              Expanded(child: Text('내 기록', style: font(27, 800))),
               IconButton(
                 tooltip: '디자인 실험',
                 onPressed: () => go(context, const Ethics()),
@@ -40,14 +39,14 @@ class _JournalPageState extends State<JournalPage> {
           ),
           const SizedBox(height: 14),
           Material(
-            color: mint,
-            borderRadius: BorderRadius.circular(20),
+            color: panel,
+            borderRadius: BorderRadius.circular(10),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(
                 vertical: 9,
                 horizontal: 18,
               ),
-              title: Text('내 취향 수정', style: font(17, 800)),
+              title: Text('내 취향 수정', style: font(17, 750, gold)),
               subtitle: Text(
                 [
                   '단맛 ${t.sweet}',
@@ -102,8 +101,8 @@ class _JournalPageState extends State<JournalPage> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Material(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
+                    color: panel,
+                    borderRadius: BorderRadius.circular(10),
                     child: ListTile(
                       onTap: () =>
                           go(context, Detail(r, 'item-$tab-${j["id"]}')),
@@ -238,8 +237,8 @@ class _EthicsState extends State<Ethics> {
           ),
           const SizedBox(height: 10),
           Material(
-            color: deceptive ? const Color(0xffffe4d4) : mint,
-            borderRadius: BorderRadius.circular(18),
+            color: deceptive ? const Color(0xff43291f) : panel,
+            borderRadius: BorderRadius.circular(10),
             child: CheckboxListTile(
               title: const Text('추천 알림 받기'),
               subtitle: Text(deceptive ? '다크패턴 예시' : '정직한 버전'),
@@ -262,7 +261,7 @@ class _EthicsState extends State<Ethics> {
                             ? Icons.check_box
                             : Icons.check_box_outline_blank,
                         size: 32,
-                        color: unsafe ? orange : pine,
+                        color: unsafe ? coral : gold,
                       ),
                       Text(unsafe ? '미리 선택됨' : '직접 선택', style: font(15, 750)),
                       Text(

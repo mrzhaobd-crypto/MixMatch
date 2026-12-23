@@ -77,7 +77,7 @@ class _ShellState extends State<Shell> {
     ),
     bottomNavigationBar: DecoratedBox(
       decoration: const BoxDecoration(
-        color: paper,
+        color: night,
         border: Border(top: BorderSide(color: edge)),
       ),
       child: SafeArea(
@@ -109,7 +109,7 @@ class _ShellState extends State<Shell> {
                           children: [
                             Icon(
                               tab == index ? active : icon,
-                              color: tab == index ? pine : muted,
+                              color: tab == index ? gold : muted,
                               size: 25,
                             ),
                             const SizedBox(height: 2),
@@ -118,7 +118,7 @@ class _ShellState extends State<Shell> {
                               style: font(
                                 12,
                                 tab == index ? 800 : 500,
-                                tab == index ? pine : muted,
+                                tab == index ? gold : muted,
                               ),
                             ),
                           ],

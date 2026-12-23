@@ -33,13 +33,13 @@ void main() {
         padding: const EdgeInsets.all(20),
         margin: const EdgeInsets.only(top: 18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: panel,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(route.replaceFirst(' ', ' /'), style: font(23, 800, pine)),
+            Text(route.replaceFirst(' ', ' /'), style: font(23, 800, gold)),
             for (final key in ['request', 'response']) ...[
               const SizedBox(height: 8),
               Text(key == 'request' ? '요청' : '응답', style: font(15, 700, muted)),
@@ -56,13 +56,13 @@ void main() {
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: ColoredBox(
-            color: paper,
+            color: night,
             child: Padding(
               padding: const EdgeInsets.all(34),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('MixMatch   /   저장 요청과 응답', style: font(30, 800, pine)),
+                  Text('MixMatch   /   저장 요청과 응답', style: font(30, 800, gold)),
                   Text(
                     'json-server 임시 DB  ·  server/check.cjs 실행 로그  ·  테스트 값',
                     style: font(17, 500, muted),
@@ -71,7 +71,7 @@ void main() {
                   record('POST feedback 201'),
                   record('PATCH feedback/2 200'),
                   const SizedBox(height: 20),
-                  Text('서버 재시작 후 다시 읽은 값', style: font(21, 800, pine)),
+                  Text('서버 재시작 후 다시 읽은 값', style: font(21, 800, gold)),
                   Text(
                     '쓴맛 ${restored["preferences"]["bitter"]}  ·  평가 ${restored["feedback"]["rating"]}  ·  메모 ${restored["feedback"]["memo"]}',
                     style: font(18, 500),

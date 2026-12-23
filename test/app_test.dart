@@ -119,6 +119,7 @@ void main() {
     await shot(t, '01-home');
     await tap(t, '취향으로 찾기');
     await shot(t, '02-taste');
+    await tap(t, '제외 재료');
     await t.ensureVisible(find.text('민트').last);
     await t.pumpAndSettle();
     await t.tap(find.text('민트').last);
@@ -202,11 +203,19 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(Hero), findsNothing);
     await tap(t, '취향 추천');
-    for (final f in [find.text('민트').first, find.text('민트').last]) {
+    for (final title in ['제외 재료', '선호 재료']) {
+      await tap(t, title);
+      final f = find
+          .descendant(
+            of: find.widgetWithText(ExpansionTile, title),
+            matching: find.text('민트'),
+          )
+          .last;
       await t.ensureVisible(f);
       await t.pumpAndSettle();
       await t.tap(f);
       await t.pumpAndSettle();
+      await tap(t, title);
     }
     await tap(t, '추천 보기');
     expect(find.textContaining('한쪽에서'), findsOneWidget);
@@ -311,6 +320,7 @@ void main() {
     await start(t, api);
     await t.pumpAndSettle();
     await tap(t, '취향으로 찾기');
+    await tap(t, '제외 재료');
     final mint = find.text('민트').last;
     await t.ensureVisible(mint);
     await t.pumpAndSettle();
@@ -438,4 +448,79 @@ void main() {
     await tap(t, '평가 저장');
     expect(api.db['feedback'].single['memo'], '라임 향');
   });
+  testWidgets('night menu keeps the first drink, filters and image toggle', (
+    t,
+  ) async {
+    final api = Sandbox();
+    await start(t, api);
+    await t.pumpAndSettle();
+    expect(find.text('팔로마'), findsOneWidget);
+    await t.tap(find.byTooltip('일러스트로 보기'));
+    await t.pumpAndSettle();
+    expect(find.byTooltip('실제 사진으로 보기'), findsOneWidget);
+    await tap(t, '쌉쌀한');
+    expect(find.text('팔로마'), findsNothing);
+    expect(find.text('에스프레소 마티니'), findsOneWidget);
+    await tap(t, '전체');
+    await t.tap(find.byTooltip('검색'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'unlisted-test');
+    await t.pumpAndSettle();
+    expect(find.text('검색 결과가 없어요'), findsOneWidget);
+    await tap(t, '전체 보기');
+    await t.tap(find.byTooltip('팔로마 저장'));
+    await t.pumpAndSettle();
+    expect(api.db['favorites'].single['recipeId'], 1);
+    await tap(t, '내 기록');
+    expect(find.text('팔로마'), findsOneWidget);
+    await t.tap(find.byTooltip('팔로마 저장 취소'));
+    await t.pumpAndSettle();
+    expect(api.db['favorites'], isEmpty);
+  });
+
+  testWidgets('three taste scales and a written difference on a wide screen', (
+    t,
+  ) async {
+    await start(t, Sandbox(), width: 1024);
+    await t.pumpAndSettle();
+    await tap(t, '취향 추천');
+    await tap(t, '제외 재료');
+    await tap(t, '민트');
+    await tap(t, '추천 보기');
+    expect(find.text('취향에 가까운 5잔'), findsOneWidget);
+    final drinks = t.widgetList<FlavorScale>(find.byType(FlavorScale)).toList();
+    expect(drinks.take(3).map((c) => c.recipe.id), [1, 14, 17]);
+    expect(find.textContaining('신맛 1단계 낮음'), findsWidgets);
+    // ListView는 보이는 항목부터 그리므로 스크롤한 뒤 마지막 후보까지 확인한다.
+    await t.drag(find.text('톰 콜린스'), const Offset(0, -560));
+    await t.pumpAndSettle();
+    expect(find.text('마르가리타'), findsOneWidget);
+    expect(find.text('코스모폴리탄'), findsOneWidget);
+    final tail = t
+        .widgetList<FlavorScale>(find.byType(FlavorScale))
+        .map((e) => e.recipe.id)
+        .toList();
+    expect(tail.sublist(tail.length - 2), [7, 10]);
+    await tap(t, '조건 수정');
+    expect(find.text('취향 설정'), findsOneWidget);
+  });
+
+  testWidgets(
+    '320-point device with enlarged text keeps navigation and settings usable',
+    (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = 1.4;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await start(t, Sandbox(), width: 320);
+      await t.pumpAndSettle();
+      await tap(t, '취향으로 찾기');
+      await tap(t, '제외 재료');
+      await tap(t, '민트');
+      await tap(t, '추천 보기');
+      await tap(t, '팔로마');
+      await tap(t, '저장하기');
+      await tap(t, '내 기록 보기');
+      expect(find.text('저장한 레시피 1'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    },
+  );
 }

@@ -1,5 +1,7 @@
 # MixMatch · 내 취향으로 찾는 칵테일
 
+[야간 메뉴 디자인 기준](docs/design-system.md) · 이 브랜치는 기존 v2.0의 데이터와 추천 규칙을 유지한 UI 개편 버전이다.
+
 ## 1. 앱 소개
 
 MixMatch는 칵테일을 즐기는 성인이 원하는 단맛과 신맛, 쓴맛, 질감, 탄산을 고르고 25가지 레시피를 비교하는 개인용 Flutter 앱이다. 피하고 싶은 재료가 들어간 음료는 먼저 제외하고 보유 재료로만 만들 수 있는지 확인한다. 추천 카드에서 입맛에 맞는 부분과 예상과 다를 수 있는 부분을 확인하고 레시피를 저장할 수 있다. 직접 만들어 본 뒤 제작 일시, 평가와 메모를 남기고 다음 탐색에 사용할 조건을 스스로 수정한다. 예상 풍미는 실측값이 아니다.
@@ -21,7 +23,7 @@ MixMatch는 칵테일을 즐기는 성인이 원하는 단맛과 신맛, 쓴맛,
 | FutureBuilder | lib/main.dart와 lib/taste.dart · 로딩, 오류 및 재시도, 빈 결과, 정상 데이터. |
 | Provider | [lib/viewmodels/mix_match_view_model.dart](lib/viewmodels/mix_match_view_model.dart) · MixMatchViewModel이 취향, 저장 목록과 평가를 공유한다. |
 | json-server | server/start.cjs · GET /recipes 및 /flavorProfiles, GET·POST·PATCH /preferences, GET·POST·DELETE /favorites 및 /makes, GET·POST·PATCH·DELETE /feedback. |
-| Hero | lib/design.dart · 선택한 잔의 그림이 상세까지 이어져 어떤 레시피를 열었는지 알 수 있다. 동작 줄이기를 켜면 Hero와 페이지 전환 효과를 생략한다. |
+| Hero | lib/design.dart · 선택한 잔의 사진이나 그림이 상세까지 이어져 어떤 레시피를 열었는지 알 수 있다. 동작 줄이기를 켜면 Hero와 페이지 전환 효과를 생략한다. |
 
 ## 4. 설계와 구현
 
@@ -90,7 +92,7 @@ flowchart LR
 
 iPhone 16 Pro Max에서 2.0.0 (3)을 실행했다. 전용 서버에서 취향 수정과 저장 목록의 추가·해제를 확인했다. [빌드별 실기기 기록](docs/ios-install.txt). 기기에서 재실행 후 복원 여부와 30초 영상은 별도 확인 대상이다. 성인 사용자 관찰은 아직 진행하지 않았다.
 
-Flutter 테스트 19건과 독립 서버 테스트 3건을 통과했다. [입력 오류](docs/screenshots/form.png) · [기본 미선택](docs/screenshots/honest.png) · [사전 선택](docs/screenshots/06-ethics.png)
+Flutter 테스트 22건과 독립 서버 테스트 3건을 통과했다. [입력 오류](docs/screenshots/form.png) · [기본 미선택](docs/screenshots/honest.png) · [사전 선택](docs/screenshots/06-ethics.png)
 
 [테스트 안내 및 한계](docs/validation.md) · [개발 기록](docs/progress.md)
 

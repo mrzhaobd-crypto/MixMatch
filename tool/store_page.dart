@@ -35,13 +35,13 @@ void main() {
       }
 
       c.scale(1.5);
-      c.drawColor(pine, BlendMode.src);
+      c.drawColor(night, BlendMode.src);
       const peach = Color(0xffffcb8d);
-      label('MixMatch', brand(86, paper), 54, 33);
+      label('MixMatch', brand(86, ink), 54, 33);
       label('취향으로 찾는 나만의 칵테일', font(34, 750, peach), 60, 155);
       label(
         '25가지 레시피에서 맛과 질감을 비교하고, 가진 재료로 만들 수 있는 한 잔을 골라 보세요.',
-        font(24, 450, paper),
+        font(24, 450, ink),
         60,
         220,
       );
@@ -55,7 +55,7 @@ void main() {
       for (int i = 0; i < 3; i++) {
         final x = 60.0 + 370 * i;
         label('0${i + 1}', brand(28, peach), x, 333);
-        label(names[i], font(24, 700, paper), x + 55, 336);
+        label(names[i], font(24, 700, ink), x + 55, 336);
         final codec = await ui.instantiateImageCodec(
           File('docs/screenshots/${shots[i]}.png').readAsBytesSync(),
         );
@@ -63,7 +63,7 @@ void main() {
         final rect = Rect.fromLTWH(x, 400, 340, 340 * img.height / img.width);
         c.drawRRect(
           RRect.fromRectAndRadius(rect.inflate(5), const Radius.circular(27)),
-          Paint()..color = const Color(0xff3e655a),
+          Paint()..color = const Color(0xff625846),
         );
         c.save();
         c.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(22)));
@@ -79,7 +79,7 @@ void main() {
       }
       label(
         '성인용   ·   사진 TheCocktailDB   ·   AI 생성 삽화 및 문구   ·   수업용 가상 스토어',
-        font(18, 500, const Color(0xffc1d5cc)),
+        font(18, 500, const Color(0xffbdb9ae)),
         60,
         1195,
       );

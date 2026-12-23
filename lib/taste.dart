@@ -50,7 +50,7 @@ class _TastePageState extends State<TastePage> {
         children: [
           Text(label, style: font(16, 750)),
           const Spacer(),
-          Text('$v / 5', style: font(15, 800, pine)),
+          Text('$v / 5', style: font(15, 800, gold)),
         ],
       ),
       Semantics(
@@ -72,26 +72,118 @@ class _TastePageState extends State<TastePage> {
     String a,
     String b,
     ValueChanged<bool?> update,
-  ) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const SizedBox(height: 12),
-      Text(label, style: font(16, 750)),
-      const SizedBox(height: 6),
-      Wrap(
-        spacing: 7,
+  ) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final title = Text(label, style: font(15, 680));
+        final options = DecoratedBox(
+          decoration: BoxDecoration(
+            color: panel,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Row(
+            children: [
+              for (final (k, v) in [(a, true), (b, false), ('상관없음', null)])
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: v == value,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => setState(() => update(v)),
+                      child: Container(
+                        alignment: Alignment.center,
+                        constraints: const BoxConstraints(minHeight: 46),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 3,
+                          vertical: 7,
+                        ),
+                        decoration: v != value
+                            ? null
+                            : BoxDecoration(
+                                color: gold.withValues(alpha: .13),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: gold),
+                              ),
+                        child: Text(
+                          k,
+                          textAlign: TextAlign.center,
+                          semanticsLabel: '$label, $k',
+                          style: font(
+                            14,
+                            v == value ? 720 : 500,
+                            v == value ? gold : muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+        if (box.maxWidth < MediaQuery.textScalerOf(context).scale(295)) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [title, const SizedBox(height: 6), options],
+          );
+        }
+        return Row(
+          children: [
+            SizedBox(width: 65, child: title),
+            Expanded(child: options),
+          ],
+        );
+      },
+    ),
+  );
+
+  Widget group(
+    String title,
+    List<String> options,
+    Set<String> selected,
+    bool exclude,
+  ) {
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      shape: const Border(),
+      collapsedShape: const Border(),
+      title: Row(
         children: [
-          for (final (k, v) in [(a, true), (b, false), ('상관없음', null)])
-            ChipChoice(
-              k,
-              value == v,
-              () => setState(() => update(v)),
-              group: label,
+          Flexible(child: Text(title, style: font(16, 680))),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              selected.isEmpty ? '선택 안 함' : selected.join(' · '),
+              style: font(
+                14,
+                600,
+                selected.isEmpty
+                    ? muted
+                    : exclude
+                    ? coral
+                    : gold,
+              ),
+              textAlign: TextAlign.right,
             ),
+          ),
         ],
       ),
-    ],
-  );
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (exclude)
+          Text('제외 재료가 들어간 레시피는 추천하지 않아요.', style: font(13, 500, muted)),
+        ingredients(title, options, selected, exclude),
+        TextButton.icon(
+          onPressed: () => setState(() => more = !more),
+          icon: Icon(more ? Icons.expand_less : Icons.expand_more),
+          label: Text(more ? '재료 접기' : '모든 재료 보기'),
+        ),
+      ],
+    );
+  }
+
   Widget ingredients(
     String label,
     List<String> options,
@@ -101,8 +193,7 @@ class _TastePageState extends State<TastePage> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const SizedBox(height: 15),
-      Text(label, style: font(16, 750)),
-      const SizedBox(height: 5),
+      if (label == '가지고 있는 재료') Text(label, style: font(16, 750)),
       Wrap(
         spacing: 6,
         children: [
@@ -154,7 +245,7 @@ class _TastePageState extends State<TastePage> {
           Expanded(
             child: SingleChildScrollView(
               controller: scroll,
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 10),
+              padding: const EdgeInsets.fromLTRB(21, 12, 21, 14),
               child: AbsorbPointer(
                 absorbing: vm.saving,
                 child: Form(
@@ -164,8 +255,7 @@ class _TastePageState extends State<TastePage> {
                     children: [
                       Row(
                         children: [
-                          Text('취향 설정', style: font(27, 850)),
-                          const Spacer(),
+                          Expanded(child: Text('취향 설정', style: font(26, 780))),
                           TextButton(
                             onPressed: () {
                               setState(() {
@@ -184,11 +274,14 @@ class _TastePageState extends State<TastePage> {
                           ),
                         ],
                       ),
-                      Text(
-                        '좋아하는 맛과 피하고 싶은 재료를 골라 주세요.',
-                        style: font(14, 500, muted),
+                      const SizedBox(height: 15),
+                      Row(
+                        children: [
+                          Expanded(child: Text('맛의 강도', style: font(17, 730))),
+                          Text('1 약하게  ·  5 강하게', style: font(13, 500, muted)),
+                        ],
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 14),
                       scale('단맛', draft.sweet, (v) => draft.sweet = v),
                       scale('신맛', draft.sour, (v) => draft.sour = v),
                       scale('쓴맛', draft.bitter, (v) => draft.bitter = v),
@@ -206,8 +299,9 @@ class _TastePageState extends State<TastePage> {
                         '없음',
                         (v) => draft.fizz = v,
                       ),
-                      const SizedBox(height: 16),
                       const Divider(color: edge),
+                      group('제외 재료', list, draft.avoid, true),
+                      group('선호 재료', list, draft.prefer, false),
                       ExpansionTile(
                         tilePadding: EdgeInsets.zero,
                         shape: const Border(),
@@ -216,13 +310,14 @@ class _TastePageState extends State<TastePage> {
                           '보유 재료 · ${draft.owned.length}',
                           style: font(16, 750),
                         ),
-                        subtitle: Text(
-                          draft.onlyOwned
-                              ? '가진 재료로만 추천'
-                              : '선택 사항 · 재료가 적게 부족한 순으로 동점 정렬',
-                          style: font(13, 500, muted),
-                        ),
+                        subtitle: draft.onlyOwned
+                            ? Text('가진 재료로만 추천 중', style: font(13, 550, gold))
+                            : null,
                         children: [
+                          Text(
+                            '재료가 적게 부족한 순으로 동점 정렬',
+                            style: font(13, 500, muted),
+                          ),
                           ingredients(
                             '가지고 있는 재료',
                             items.toList(),
@@ -249,26 +344,13 @@ class _TastePageState extends State<TastePage> {
                           builder: (_) => const IngredientSheet(),
                         ),
                       ),
-                      ingredients('선호 재료', list, draft.prefer, false),
-                      ingredients('제외 재료', list, draft.avoid, true),
                       FormField<bool>(
                         validator: (_) => draft.valid
                             ? null
                             : '${draft.prefer.intersection(draft.avoid).join(", ")}을(를) 한쪽에서 빼 주세요.',
                         builder: (f) => f.hasError
-                            ? Text(f.errorText!, style: font(14, 700, orange))
+                            ? Text(f.errorText!, style: font(14, 700, coral))
                             : const SizedBox.shrink(),
-                      ),
-                      TextButton.icon(
-                        onPressed: () => setState(() => more = !more),
-                        icon: Icon(
-                          more ? Icons.expand_less : Icons.expand_more,
-                        ),
-                        label: Text(more ? '재료 접기' : '모든 재료 보기'),
-                      ),
-                      Text(
-                        '제외 재료가 들어간 레시피는 추천하지 않아요.',
-                        style: font(13, 500, muted),
                       ),
                     ],
                   ),
@@ -280,11 +362,11 @@ class _TastePageState extends State<TastePage> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 13),
             child: Column(
               children: [
-                if (error != null) Text(error!, style: font(14, 650, orange)),
+                if (error != null) Text(error!, style: font(14, 650, coral)),
                 Primary(
                   vm.saving ? '저장 중…' : '추천 보기',
                   vm.saving ? null : submit,
-                  icon: Icons.auto_awesome_outlined,
+                  icon: Icons.arrow_forward_rounded,
                 ),
               ],
             ),
@@ -340,7 +422,7 @@ class _ResultsState extends State<Results> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
             children: [
-              Text('내 취향에 가까운 순서예요', style: font(23, 800)),
+              Text('취향에 가까운 ${recipes.take(5).length}잔', style: font(21, 780)),
               const SizedBox(height: 6),
               Text(
                 [
@@ -355,8 +437,10 @@ class _ResultsState extends State<Results> {
                 ].join('  ·  '),
                 style: font(14, 500, muted),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
+              const Divider(height: 1),
               for (final r in recipes.take(5)) result(r, t),
+              const SizedBox(height: 16),
               Text(
                 '조건에 가까운 최대 5잔을 보여 드려요. 풍미는 레시피에 따른 예상이에요.\n$credit',
                 style: font(13, 450, muted),
@@ -369,81 +453,114 @@ class _ResultsState extends State<Results> {
   );
   Widget result(Recipe r, Taste t) {
     final tag = 'result-${r.id}', reason = t.explain(r);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          side: const BorderSide(color: edge),
-          borderRadius: BorderRadius.circular(22),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () async {
-            final journal = await go<bool>(
-              context,
-              Detail(r, tag, canOpenJournal: true),
-            );
-            if (mounted && journal == true) Navigator.pop(context, true);
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    SizedBox.square(
-                      dimension: 86,
-                      child: Art(r, hero: tag, radius: 16),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(r.name, style: font(19, 800)),
-                          Text(r.en, style: brand(16, muted)),
-                        ],
-                      ),
-                    ),
-                    SaveIcon(r),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Semantics(
-                  label: '예상 풍미 ${r.tag}',
-                  excludeSemantics: true,
-                  child: Text('풍미   ${r.tag}', style: font(14, 700, pine)),
-                ),
-                const SizedBox(height: 6),
-                if (t.owned.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
-                    child: Text(
-                      t.missing(r).isEmpty
-                          ? '재료가 모두 있어요'
-                          : '더 필요한 재료 · ${t.missing(r).join(", ")}',
-                      style: font(14, 650, pine),
-                    ),
-                  ),
-                if (reason.match.isNotEmpty)
-                  Text('잘 맞아요   ${reason.match}', style: font(14, 650, pine)),
-                if (reason.difference.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 5),
-                    child: Text(
-                      '다른 점   ${reason.difference}',
-                      style: font(14, 500, orange),
-                    ),
-                  ),
-              ],
-            ),
+    final missing = t.missing(r);
+    final thumbnail = SizedBox.square(
+      dimension: 82,
+      child: Art(r, hero: tag, radius: 9),
+    );
+    final heading = Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(r.name, style: font(18, 760)),
+              Text('${r.en}  ·  ${r.base}', style: font(13, 500, muted)),
+            ],
           ),
+        ),
+        SaveIcon(r),
+      ],
+    );
+    final values = FlavorScale(r, target: t);
+    return InkWell(
+      onTap: () async {
+        final journal = await go<bool>(
+          context,
+          Detail(r, tag, canOpenJournal: true),
+        );
+        if (mounted && journal == true) Navigator.pop(context, true);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 17),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: edge)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            LayoutBuilder(
+              builder: (context, box) {
+                final narrow =
+                    box.maxWidth < MediaQuery.textScalerOf(context).scale(305);
+                return Column(
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        thumbnail,
+                        const SizedBox(width: 15),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              heading,
+                              if (!narrow) ...[
+                                const SizedBox(height: 9),
+                                values,
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (narrow) ...[const SizedBox(height: 12), values],
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            if (reason.difference.isNotEmpty)
+              _line(
+                Icons.compare_arrows_rounded,
+                '다른 점   ${reason.difference}',
+                coral,
+              ),
+            if (reason.match.isNotEmpty)
+              _line(Icons.check_circle_outline_rounded, reason.match, gold),
+            if (t.owned.isNotEmpty)
+              _line(
+                Icons.kitchen_outlined,
+                missing.isEmpty
+                    ? '재료가 모두 있어요'
+                    : '더 필요한 재료 · ${missing.join(", ")}',
+                ink,
+              ),
+            Text(
+              '풍미   ${r.tag}',
+              semanticsLabel: '예상 풍미 ${r.tag}',
+              style: font(13, 500, muted),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  Widget _line(IconData icon, String text, Color color) => Padding(
+    padding: const EdgeInsets.only(bottom: 5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(icon, size: 16, color: color),
+        ),
+        const SizedBox(width: 7),
+        Expanded(child: Text(text, style: font(14, 580, color))),
+      ],
+    ),
+  );
 }
 
 class IngredientSheet extends StatefulWidget {

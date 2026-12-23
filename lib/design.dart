@@ -4,13 +4,13 @@ import 'package:provider/provider.dart';
 import 'data.dart';
 import 'model.dart';
 
-const pine = Color(0xff103f35),
-    ink = Color(0xff17352d),
-    muted = Color(0xff61736b),
-    paper = Color(0xfffffcf6),
-    mint = Color(0xffe0f0e5),
-    edge = Color(0xffe3e5db),
-    orange = Color(0xffb74925);
+const gold = Color(0xfff1cb8b),
+    ink = Color(0xfff8f2e8),
+    muted = Color(0xffbdb9ae),
+    night = Color(0xff171715),
+    panel = Color(0xff242421),
+    edge = Color(0xff403f39),
+    coral = Color(0xffffa382);
 const tones = [
   0xffffdfd5,
   0xffd9ebd7,
@@ -37,7 +37,7 @@ TextStyle font(double size, [int w = 500, Color color = ink]) => TextStyle(
   letterSpacing: -.25,
   height: 1.36,
 );
-TextStyle brand(double size, [Color color = pine]) => TextStyle(
+TextStyle brand(double size, [Color color = gold]) => TextStyle(
   fontFamily: 'Brand',
   color: color,
   fontSize: size,
@@ -47,14 +47,57 @@ TextStyle brand(double size, [Color color = pine]) => TextStyle(
 ThemeData theme() => ThemeData(
   fontFamily: 'Noto',
   useMaterial3: true,
-  scaffoldBackgroundColor: paper,
+  brightness: Brightness.dark,
+  dividerTheme: const DividerThemeData(color: edge, thickness: 1),
+  hoverColor: gold.withValues(alpha: .08),
+  focusColor: gold.withValues(alpha: .16),
+  splashColor: gold.withValues(alpha: .15),
+  sliderTheme: const SliderThemeData(
+    trackHeight: 3,
+    activeTrackColor: gold,
+    inactiveTrackColor: edge,
+    thumbColor: gold,
+    inactiveTickMarkColor: muted,
+    activeTickMarkColor: night,
+    thumbShape: RoundSliderThumbShape(enabledThumbRadius: 9),
+  ),
+  bottomSheetTheme: const BottomSheetThemeData(
+    backgroundColor: night,
+    modalBackgroundColor: night,
+    dragHandleColor: muted,
+  ),
+  iconTheme: const IconThemeData(color: ink),
+  textButtonTheme: TextButtonThemeData(
+    style: TextButton.styleFrom(
+      foregroundColor: gold,
+      textStyle: font(14, 650),
+      minimumSize: const Size(44, 46),
+    ),
+  ),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: gold,
+      side: const BorderSide(color: edge),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+    ),
+  ),
+
+  scaffoldBackgroundColor: night,
   colorScheme: ColorScheme.fromSeed(
-    seedColor: pine,
-    primary: pine,
-    surface: paper,
+    seedColor: gold,
+    brightness: Brightness.dark,
+    onPrimary: night,
+    onSurface: ink,
+    onSurfaceVariant: muted,
+    outline: muted,
+    outlineVariant: edge,
+    error: coral,
+    primary: gold,
+    surface: night,
   ),
   appBarTheme: AppBarTheme(
-    backgroundColor: paper,
+    foregroundColor: ink,
+    backgroundColor: night,
     surfaceTintColor: Colors.transparent,
     titleTextStyle: font(19, 800),
     centerTitle: true,
@@ -62,26 +105,29 @@ ThemeData theme() => ThemeData(
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       minimumSize: const Size(48, 51),
-      textStyle: font(15, 750),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      textStyle: font(16, 750),
+      backgroundColor: gold,
+      foregroundColor: night,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
     ),
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: Colors.white,
+    fillColor: panel,
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(9),
       borderSide: const BorderSide(color: edge),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(9),
       borderSide: const BorderSide(color: edge),
     ),
   ),
   snackBarTheme: SnackBarThemeData(
     behavior: SnackBarBehavior.floating,
-    backgroundColor: pine,
-    contentTextStyle: font(14, 600, Colors.white),
+    backgroundColor: gold,
+    contentTextStyle: font(14, 650, night),
   ),
 );
 
@@ -167,8 +213,8 @@ class Message extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 32,
-            backgroundColor: mint,
-            child: Icon(icon, color: pine, size: 30),
+            backgroundColor: panel,
+            child: Icon(icon, color: gold, size: 30),
           ),
           const SizedBox(height: 16),
           Text(title, style: font(20, 800), textAlign: TextAlign.center),
@@ -183,22 +229,35 @@ class Message extends StatelessWidget {
 }
 
 class Art extends StatelessWidget {
-  const Art(this.r, {super.key, this.hero, this.radius = 22});
+  const Art(
+    this.r, {
+    super.key,
+    this.hero,
+    this.radius = 10,
+    this.spotlight = false,
+  });
   final Recipe r;
   final String? hero;
   final double radius;
+  final bool spotlight;
   @override
   Widget build(BuildContext context) {
     final illustration = DecoratedBox(
       decoration: BoxDecoration(
-        color: Color(tones[(r.id - 1) % tones.length]),
+        color: spotlight
+            ? const Color(0xff10100f)
+            : Color(tones[(r.id - 1) % tones.length]),
         borderRadius: BorderRadius.circular(radius),
       ),
       child: Center(
-        child: Image.asset(
-          r.art,
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
+        child: FractionallySizedBox(
+          widthFactor: spotlight ? 0.8 : 1,
+          heightFactor: spotlight ? 0.85 : 1,
+          child: Image.asset(
+            r.art,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+          ),
         ),
       ),
     );
@@ -253,12 +312,16 @@ class SaveIcon extends StatelessWidget {
       tooltip: '${r.name} ${saved ? "저장 취소" : "저장"}',
       onPressed: vm.saving ? null : () => favorite(context, r),
       icon: CircleAvatar(
-        backgroundColor: paper.withValues(alpha: .94),
+        backgroundColor: night.withValues(alpha: .78),
         radius: 17,
         child: Icon(
           saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
           size: 21,
-          color: pine,
+          color: vm.saving
+              ? muted
+              : saved
+              ? gold
+              : ink,
         ),
       ),
     );
@@ -287,12 +350,12 @@ class ChipChoice extends StatelessWidget {
     selected: on,
     onSelected: (_) => tap(),
     showCheckmark: false,
-    labelStyle: font(14, on ? 700 : 500, on ? Colors.white : ink),
-    backgroundColor: paper,
-    selectedColor: exclude ? orange : pine,
-    shape: const StadiumBorder(),
-    side: BorderSide(color: on ? (exclude ? orange : pine) : edge),
-    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
+    labelStyle: font(14, on ? 700 : 500, on ? night : ink),
+    backgroundColor: night,
+    selectedColor: exclude ? coral : gold,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+    side: BorderSide(color: on ? (exclude ? coral : gold) : edge),
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
   );
 }
 
@@ -324,3 +387,68 @@ class Primary extends StatelessWidget {
 }
 
 const credit = '성인용 · 사진 TheCocktailDB · AI 생성 삽화·설명';
+
+// 모든 술에 같은 5칸 척도를 사용한다. 차이는 색뿐 아니라 숫자와 설명으로 읽을 수 있다.
+class FlavorScale extends StatelessWidget {
+  const FlavorScale(this.recipe, {super.key, this.target});
+  final Recipe recipe;
+  final Taste? target;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (name, value, wanted) in [
+          ('단맛', recipe.sweet, target?.sweet),
+          ('신맛', recipe.sour, target?.sour),
+          ('쓴맛', recipe.bitter, target?.bitter),
+        ])
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Semantics(
+                label: '$name $value단계, 최대 5단계',
+                excludeSemantics: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$name $value',
+                      style: font(
+                        14,
+                        650,
+                        wanted != null && value != wanted ? coral : ink,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        for (int i = 0; i < 5; i++)
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 2),
+                              child: Container(
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(1.5),
+                                  color: i >= value
+                                      ? edge
+                                      : wanted != null && value != wanted
+                                      ? coral
+                                      : gold,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

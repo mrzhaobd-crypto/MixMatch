@@ -20,42 +20,25 @@ class Detail extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
           children: [
-            SizedBox(height: 245, child: Art(r, hero: tag)),
-            const SizedBox(height: 16),
-            Text(r.en, style: brand(22, orange)),
-            Text(r.name, style: font(28, 850)),
-            const SizedBox(height: 10),
-            Text(r.note, style: font(16, 500)),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final t in [
-                  '단맛 ${r.sweet}/5',
-                  '신맛 ${r.sour}/5',
-                  '쓴맛 ${r.bitter}/5',
-                  r.light ? '산뜻함' : '진함',
-                  r.fizz ? '탄산 있음' : '탄산 없음',
-                ])
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 7,
-                      horizontal: 11,
-                    ),
-                    decoration: BoxDecoration(
-                      color: mint,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Text(
-                      t,
-                      semanticsLabel: '풍미, $t',
-                      style: font(13, 650),
-                    ),
-                  ),
-              ],
+            LayoutBuilder(
+              builder: (context, box) => SizedBox(
+                height: (box.maxWidth * .74).clamp(196.0, 322.0),
+                child: Art(r, hero: tag, radius: 9),
+              ),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 18),
+            Text(r.en, style: brand(26, gold)),
+            Text(r.name, style: font(27, 790)),
+            const SizedBox(height: 10),
+            Text(r.note, style: font(15, 480)),
+            const SizedBox(height: 18),
+            FlavorScale(r),
+            const SizedBox(height: 14),
+            Text(
+              '${r.light ? '산뜻함' : '진함'}  ·  ${r.fizz ? '탄산 있음' : '탄산 없음'}',
+              style: font(14, 580, muted),
+            ),
+            const Divider(height: 27),
             Text('재료  ·  1잔', style: font(19, 800)),
             if (vm.taste.owned.isNotEmpty)
               Text(
@@ -64,15 +47,14 @@ class Detail extends StatelessWidget {
                     : '더 필요한 재료 · ${vm.taste.missing(r).join(", ")}',
               ),
             if (r.ingredients.keys.any(vm.taste.avoid.contains))
-              Text('내가 제외한 재료가 들어 있어요', style: font(15, 700, orange)),
+              Text('내가 제외한 재료가 들어 있어요', style: font(15, 700, coral)),
             const SizedBox(height: 8),
             for (final entry in r.ingredients.entries)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   children: [
-                    Text(entry.key, style: font(16)),
-                    const Spacer(),
+                    Expanded(child: Text(entry.key, style: font(16))),
                     Text(entry.value, style: font(16, 700)),
                   ],
                 ),
@@ -87,8 +69,8 @@ class Detail extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 13,
-                      backgroundColor: pine,
-                      child: Text('${n + 1}', style: font(13, 700, paper)),
+                      backgroundColor: gold,
+                      child: Text('${n + 1}', style: font(13, 700, night)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(child: Text(step, style: font(16))),
@@ -154,7 +136,7 @@ class Detail extends StatelessWidget {
                           context: context,
                           useSafeArea: true,
                           isScrollControlled: true,
-                          backgroundColor: paper,
+                          backgroundColor: night,
                           builder: (_) => ReviewForm(r),
                         ),
                         icon: const Icon(Icons.edit_outlined, size: 18),
@@ -163,7 +145,7 @@ class Detail extends StatelessWidget {
                           minimumSize: const Size(0, 51),
                           padding: EdgeInsets.zero,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(9),
                           ),
                         ),
                       ),
@@ -279,7 +261,7 @@ class _ReviewFormState extends State<ReviewForm> {
                       ],
                     ),
                     if (s.hasError)
-                      Text(s.errorText!, style: font(14, 600, orange)),
+                      Text(s.errorText!, style: font(14, 600, coral)),
                   ],
                 ),
               ),
@@ -293,7 +275,7 @@ class _ReviewFormState extends State<ReviewForm> {
                   hintText: '다음에 기억하고 싶은 점 (선택)',
                 ),
               ),
-              if (error != null) Text(error!, style: font(14, 600, orange)),
+              if (error != null) Text(error!, style: font(14, 600, coral)),
               Primary(
                 busy
                     ? '저장 중…'
