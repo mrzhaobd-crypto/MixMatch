@@ -1,12 +1,14 @@
 # MixMatch · 내 취향으로 찾는 칵테일
 
-[야간 메뉴 디자인 기준](docs/design-system.md) · 이 브랜치는 기존 v2.0의 25개 레시피와 추천 규칙을 유지하면서 100개로 확장한 로컬 버전이다. [검증 및 제출 현황](docs/audit.md)
+**현재 버전** · `main`에는 레시피 100개와 풍미 정보가 있다. [v2.0](https://github.com/mrzhaobd-crypto/MixMatch/tree/v2.0)은 레시피 25개를 포함한 이전 버전이다. 100개 버전을 실행하려면 `main`에서 앱과 서버를 함께 받아 [실행 방법](#6-실행-방법)을 따른다.
+
+[디자인 기준](docs/design-system.md) · [검증 결과](docs/validation.md) · [제출 항목 점검](docs/audit.md)
 
 ## 1. 앱 소개
 
 MixMatch는 칵테일을 즐기는 성인이 원하는 단맛과 신맛, 쓴맛, 질감, 탄산을 고르고 100가지 레시피를 비교하는 개인용 Flutter 앱이다. 피하고 싶은 재료가 들어간 음료는 먼저 제외하고 보유 재료로만 만들 수 있는지 확인한다. 추천 카드에서 입맛에 맞는 부분과 예상과 다를 수 있는 부분을 확인하고 레시피를 저장할 수 있다. 직접 만들어 본 뒤 제작 일시, 평가와 메모를 남기고 다음 탐색에 사용할 조건을 스스로 수정한다. 예상 풍미는 실측값이 아니다.
 
-<img src="docs/screenshots/ios-simulator.png" width="220" alt="iPhone 16 Pro 시뮬레이터의 MixMatch"/> <img src="docs/screenshots/02-taste.png" width="220" alt="취향 설정 테스트"/> <img src="docs/screenshots/03-results.png" width="220" alt="추천 테스트"/>
+<img src="docs/screenshots/simulator-1.png" width="220" alt="100개 레시피가 있는 iOS 시뮬레이터 홈 화면"/> <img src="docs/screenshots/02-taste.png" width="220" alt="취향 설정 테스트"/> <img src="docs/screenshots/03-results.png" width="220" alt="추천 테스트"/>
 
 ## 2. 문제와 목적
 
@@ -94,7 +96,7 @@ flowchart LR
 
 [중간 과제와의 차이 및 19개 항목 점검](docs/audit.md) · [실제 HTTP 요청·응답 기록](docs/screenshots/api.png)
 
-iPhone 16 Pro Max에서 2.0.0 (3)을 실행했다. 전용 서버에서 취향 수정과 저장 목록의 추가·해제를 확인했다. [빌드별 실기기 기록](docs/ios-install.txt). 기기에서 재실행 후 복원 여부와 30초 영상은 별도 확인 대상이다. 성인 사용자 관찰은 아직 진행하지 않았다.
+100개 버전은 웹과 iOS 시뮬레이터에서 실행했다. 실기기 확인은 이전 25개 버전의 기록이다. iPhone 16 Pro Max에서 2.0.0 (3)을 실행했다. 전용 서버에서 취향 수정과 저장 목록의 추가·해제를 확인했다. [빌드별 실기기 기록](docs/ios-install.txt). 기기에서 재실행 후 복원 여부와 30초 영상은 별도 확인 대상이다. 성인 사용자 관찰은 아직 진행하지 않았다.
 
 Flutter 테스트 32건과 독립 서버 테스트 5건을 통과했다. [입력 오류](docs/screenshots/form.png) · [기본 미선택](docs/screenshots/honest.png) · [사전 선택](docs/screenshots/06-ethics.png)
 
@@ -106,6 +108,8 @@ Flutter 테스트 32건과 독립 서버 테스트 5건을 통과했다. [입력
 ## 6. 실행 방법
 
 Flutter 3.47.5 / Dart 3.13.4, Node 24, json-server 0.17.4에서 확인했다.
+처음 실행하면 서버가 [초기 데이터](server/db.seed.json)를 복사해 로컬에 `server/db.json`을 만든다. 사용자의 취향과 기록이 저장되는 이 파일은 Git에서 제외한다.
+
 새로 복제한 환경에서는 아래 명령으로 준비한다.
 
 ```sh

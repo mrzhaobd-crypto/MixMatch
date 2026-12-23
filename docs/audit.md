@@ -1,8 +1,8 @@
 # MixMatch 期末核对 · 2026-12-23
 
-本次核对的是本地 design/night-taste 分支。100 款均有独立编号、韩英名称、材料分量、步骤、五项风味标签、说明和本地插画。99 款可查 TheCocktailDB 原版，威士忌高球沿用自有配方。风味是对韩语配方的估计。78 种材料按名称匹配，复合材料、过敏原和实际口味需要用户自行确认。
+本次核对的是 `main` 分支的 100 款版。100 款均有独立编号、韩英名称、材料分量、步骤、五项风味标签、说明和本地插画。99 款可查 TheCocktailDB 原版，威士忌高球沿用自有配方。风味是对韩语配方的估计。78 种材料按名称匹配，复合材料、过敏原和实际口味需要用户自行确认。
 
-按[课程清单](https://gai3008-final-a6099841.miri.dev/notice.html)和本地课程仓库的 `docs/guide/submission-checklist.md` 复核。截止按 [LearnUs](https://ys.learnus.org/mod/assign/view.php?id=4665071) 的 12 月 23 日 23:58（韩国时间）安排。仓库仅保留在本机。
+按[课程清单](https://gai3008-final-a6099841.miri.dev/notice.html)和本地课程仓库的 `docs/guide/submission-checklist.md` 复核。截止按 [LearnUs](https://ys.learnus.org/mod/assign/view.php?id=4665071) 的 12 月 23 日 23:58（韩国时间）安排。
 
 | 项 | 状态 | 依据或待办 |
 |---|---|---|
@@ -20,13 +20,13 @@
 | 12 提交过程 | 本地可查 | 用 `git log --format="%h %an %s"` 核对作者与每个阶段。 |
 | 13 AI 末行 | 本地可查 | 用 `git log --format=%B` 核对工具、采纳、修改和舍弃。 |
 | 14 五份文件 | 已齐 | [README](../README.md)、[AGENTS](../AGENTS.md)、[goal](goal.md)、[menu](menu.md)、[progress](progress.md)。 |
-| 15 版本 | 待发布 | [仓库](https://github.com/mrzhaobd-crypto/MixMatch)的历史版本与新版分开。本地 v2.0 指向 ab7f4a7。100 款分支未推送，不能用旧标签代表新版。 |
+| 15 版本 | 标签待更新 | [main](https://github.com/mrzhaobd-crypto/MixMatch/tree/main) 包含 100 款配方。[v2.0](https://github.com/mrzhaobd-crypto/MixMatch/tree/v2.0) 仍指向 25 款版 `ab7f4a7`，尚未对应最新构建。 |
 | 16 来源和隐私 | 已检查项目 | 依赖和图片来源见 README。私有数据库和设备信息未打包。对外分享前另查视频通知、测试中个人资料及 Git 作者邮箱。 |
-| 17 发表 | 待本人完成 | 本机已备 13 页 PPT 和 PDF、5 分 45 秒无声演练。旧版演示文稿须同步配方数、界面和验证结果。正式版须在 6 分钟内，含本人声音、幻灯片与真机画面。提交部分公开的 YouTube 链接及 PPT 或 PDF。 |
+| 17 发表 | 待本人完成 | 演示文稿需同步最新验证结果。正式版须在 6 分钟内，含本人声音、幻灯片与真机画面。提交部分公开的 YouTube 链接及 PPT 或 PDF。 |
 | 18 回看 | 待录制后完成 | 全程检查声音、文字、操作和链接访问。 |
 | 19 同伴反馈 | 待本人完成 | 面向两名同学，每人写保留点、建议、问题各一行。 |
 
-本地已备第 11–15 周作品集与成长反思卡草稿，须本人核实。需按真实周次提供练习、困难、解决过程、下一步和证据。
+第 11–15 周作品集和成长反思作为课程材料单独准备。
 
 ## 软件开发复核
 
