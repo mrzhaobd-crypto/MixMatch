@@ -49,4 +49,4 @@
 12/22 개발과 자동 테스트 → 실기기와 사용자 검증 → 12/23 제출 전 최종 점검.
 
 ### 구현 변경
-단일 사용자 실습이므로 취향과 기록은 하나의 MixMatchViewModel로 공유한다. 화면에서는 ViewModel 메서드를 호출하고, HTTP 통신은 RecipeRepository에 맡긴다. 25개 레시피 중 24개를 TheCocktailDB ID로 연결했다. 원문과 한글 레시피의 차이를 명시한다. 제작 기록과 평가는 별도로 저장한다.
+단일 사용자 실습이므로 취향과 기록은 하나의 MixMatchViewModel로 공유한다. 화면에서는 ViewModel 메서드를 호출하고, HTTP 통신은 RecipeRepository에 맡긴다. 100개 레시피 중 99개를 TheCocktailDB ID로 연결했다. 원문과 한글 레시피의 차이를 명시한다. 제작 기록과 평가는 별도로 저장한다.

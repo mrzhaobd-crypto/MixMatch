@@ -22,8 +22,8 @@ test('private test DB: migration, validation, CRUD and restart',async t=>{
    return response;
  };
  await start();
- assert.equal((await send('recipes')).length,25);
- assert.equal((await send('flavorProfiles')).length,25);
+ assert.equal((await send('recipes')).length,100);
+ assert.equal((await send('flavorProfiles')).length,100);
  assert.equal((await send('preferences'))[0].sweet,4);
  assert.equal((await send('favorites'))[0].recipeId,2);
  await send('preferences/1','PATCH',{bitter:6},400);
@@ -79,4 +79,26 @@ test('catalog: upstream failure, retry, ingredient intersection and missing deta
  assert.equal(calls,2);
  assert.equal(await (await local('11000')).json(),null);
  assert.equal((await local('unknown')).status,404);
+});
+test('25 → 100: immutable IDs, backup, user tables preserved across restart',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mm-upgrade-')),file=path.join(dir,'db.json');
+ t.after(()=>fs.rmSync(dir,{recursive:true}));
+ const seed=require('./db.seed.json');
+ const before={meta:{version:2},recipes:seed.recipes.slice(0,25),flavorProfiles:seed.flavorProfiles.slice(0,25),
+  preferences:[{...seed.preferences[0],avoid:['민트'],owned:['라임']}],
+  favorites:[{id:4,recipeId:25}],makes:[{id:9,recipeId:2}],feedback:[{id:5,recipeId:1,rating:'딱 좋아요',memo:'테스트'}]};
+ fs.writeFileSync(file,JSON.stringify(before));
+ createApp(file);createApp(file);
+ const after=JSON.parse(fs.readFileSync(file));
+ assert.equal(after.recipes.length,100);
+ assert.deepEqual(after.recipes.slice(0,25),before.recipes);
+ assert.deepEqual(after.flavorProfiles.slice(0,25),before.flavorProfiles);
+ for(const key of ['preferences','feedback','favorites','makes'])assert.deepEqual(after[key],before[key]);
+ const backups=fs.readdirSync(dir).filter(f=>f.endsWith('.bak'));
+ assert.equal(backups.length,1);
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,backups[0]))),before);
+ const conflict=JSON.stringify({...before,recipes:[{id:1,drinkId:'unrecognized'}]});
+ fs.writeFileSync(file,conflict);
+ assert.throws(()=>createApp(file),/Unexpected/);
+ assert.equal(fs.readFileSync(file,'utf8'),conflict);
 });

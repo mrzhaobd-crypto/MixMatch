@@ -1,10 +1,10 @@
 # MixMatch · 내 취향으로 찾는 칵테일
 
-[야간 메뉴 디자인 기준](docs/design-system.md) · 이 브랜치는 기존 v2.0의 데이터와 추천 규칙을 유지한 UI 개편 버전이다.
+[야간 메뉴 디자인 기준](docs/design-system.md) · 이 브랜치는 기존 v2.0의 25개 레시피와 추천 규칙을 유지하면서 100개로 확장한 로컬 버전이다. [검증 및 제출 현황](docs/audit.md)
 
 ## 1. 앱 소개
 
-MixMatch는 칵테일을 즐기는 성인이 원하는 단맛과 신맛, 쓴맛, 질감, 탄산을 고르고 25가지 레시피를 비교하는 개인용 Flutter 앱이다. 피하고 싶은 재료가 들어간 음료는 먼저 제외하고 보유 재료로만 만들 수 있는지 확인한다. 추천 카드에서 입맛에 맞는 부분과 예상과 다를 수 있는 부분을 확인하고 레시피를 저장할 수 있다. 직접 만들어 본 뒤 제작 일시, 평가와 메모를 남기고 다음 탐색에 사용할 조건을 스스로 수정한다. 예상 풍미는 실측값이 아니다.
+MixMatch는 칵테일을 즐기는 성인이 원하는 단맛과 신맛, 쓴맛, 질감, 탄산을 고르고 100가지 레시피를 비교하는 개인용 Flutter 앱이다. 피하고 싶은 재료가 들어간 음료는 먼저 제외하고 보유 재료로만 만들 수 있는지 확인한다. 추천 카드에서 입맛에 맞는 부분과 예상과 다를 수 있는 부분을 확인하고 레시피를 저장할 수 있다. 직접 만들어 본 뒤 제작 일시, 평가와 메모를 남기고 다음 탐색에 사용할 조건을 스스로 수정한다. 예상 풍미는 실측값이 아니다.
 
 <img src="docs/screenshots/ios-simulator.png" width="220" alt="iPhone 16 Pro 시뮬레이터의 MixMatch"/> <img src="docs/screenshots/02-taste.png" width="220" alt="취향 설정 테스트"/> <img src="docs/screenshots/03-results.png" width="220" alt="추천 테스트"/>
 
@@ -82,7 +82,11 @@ flowchart LR
 앱의 검색 아이콘 → 영문명 입력 → 온라인 검색을 누르면 search.php 결과에서 선정한 ID만 표시한다. 상세에서 원문 보기를 펼치면 lookup.php로 확인할 수 있다.
 취향 설정의 영문 재료명 확인은 list.php?i=list 응답과 앱의 한영 대조표에 공통으로 있는 항목만 보여 준다. 목록을 불러오지 못해도 한국어 재료 선택은 유지된다.
 한국어 재료·분량은 MixMatch 변형이며 추천, 제외 및 보유 재료 판단은 이 버전을 기준으로 한다. 동일한 이름의 원문이라도 구성이 다를 수 있다.
-원문이 없는 위스키 하이볼은 자체 레시피와 그림만 제공한다. 나머지 24개는 사진 요청 실패 시 그림으로 대체한다. 홈 팔레트 아이콘으로 전체 그림 모드를 선택할 수 있다.
+원문이 없는 위스키 하이볼은 자체 레시피와 그림만 제공한다. 나머지 99개는 사진 요청 실패 시 그림으로 대체한다. 홈 팔레트 아이콘으로 전체 그림 모드를 선택할 수 있다.
+
+서버가 처음 실행될 때 기존 v2 데이터 파일을 같은 폴더의 .bak 파일로 백업하고 레시피와 풍미표만 교체한다. 번호가 달라졌으면 실행을 중단한다. 사용자 기록은 Git에서 제외한다. 기존 서버를 먼저 종료하고 같은 버전의 앱과 서버를 실행한다. 데이터 파일의 버전 3은 Git 태그와 무관하다.
+
+추가 예시 100번 피스코 사워는 [TheCocktailDB #13214](https://www.thecocktaildb.com/drink/13214)와 연결한다. 도수나 실제 시음 결과를 추정하지 않는다. 한국어 변형 레시피와 원문은 재료와 분량이 다를 수 있다.
 
 풍미는 맛의 강도를 1(약함)~5(강함)로 추정한 수치다. 예를 들어 쓴맛은 과일 위주 1, 껍질·허브의 약한 여운 2, 토닉 3, 커피나 비터가 뚜렷하면 4, 캄파리의 쓴맛이 지배적이면 5로 정했다. 자료 대조일은 원문 ID와 샘플 정보를 확인한 날짜이며 관능검사 결과는 없다.
 
@@ -92,7 +96,7 @@ flowchart LR
 
 iPhone 16 Pro Max에서 2.0.0 (3)을 실행했다. 전용 서버에서 취향 수정과 저장 목록의 추가·해제를 확인했다. [빌드별 실기기 기록](docs/ios-install.txt). 기기에서 재실행 후 복원 여부와 30초 영상은 별도 확인 대상이다. 성인 사용자 관찰은 아직 진행하지 않았다.
 
-Flutter 테스트 22건과 독립 서버 테스트 3건을 통과했다. [입력 오류](docs/screenshots/form.png) · [기본 미선택](docs/screenshots/honest.png) · [사전 선택](docs/screenshots/06-ethics.png)
+Flutter 테스트 25건과 독립 서버 테스트 4건을 통과했다. [입력 오류](docs/screenshots/form.png) · [기본 미선택](docs/screenshots/honest.png) · [사전 선택](docs/screenshots/06-ethics.png)
 
 [테스트 안내 및 한계](docs/validation.md) · [개발 기록](docs/progress.md)
 
@@ -140,7 +144,7 @@ node server/start.cjs
 ## 7. 참고 자료와 AI 사용 기록
 
 - [Flutter](https://docs.flutter.dev/) · [Provider](https://pub.dev/packages/provider) · [json-server](https://github.com/typicode/json-server/tree/v0.17.4) · [수업 템플릿](https://github.com/hongsw/gai3008-final-starter)에서 실행 방식과 의존성 잠금 파일 참고.
-- Fraunces 및 Noto Sans KR은 assets/fonts의 OFL 라이선스를 따른다. 삽화 소스는 tool/art.py에 있다. PNG는 앱에 포함되어 별도 생성할 필요가 없다.
+- Fraunces 및 Noto Sans KR은 assets/fonts의 OFL 라이선스를 따른다. 원본 사진은 TheCocktailDB에서 조회한다. [Drinkinn](https://apps.apple.com/cn/app/id6746773114)의 투명한 잔과 과일 표현을 참고해 [직접 작성한 벡터 렌더러](tool/art.py)로 100잔을 그렸다. 타사 앱 이미지는 포함하지 않는다. PNG는 앱에 포함되어 별도 생성할 필요가 없다.
 - Codex가 구현, 테스트, 샘플 레시피와 풍미 설명, 일러스트 코드 및 문서 초안을 작성했다. 직접 계산하는 거리 규칙을 채택했고 평가 이력을 별도 POST로 분리했다. 원문·사진은 외부 API, 추천은 별도 기준으로 분리했다. 근거 없는 일치율 표시는 제외했다. 앱 자체는 AI를 호출하지 않는다. 개발별 기록은 각 커밋 말미에 있다.
 
 [가상 스토어](docs/store.png) · [실기기 설치 확인](docs/ios-install.txt) · [익명 관찰 양식](docs/user-test.md) · [中文启动说明](docs/如何运行.md)

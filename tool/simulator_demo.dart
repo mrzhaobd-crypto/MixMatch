@@ -32,6 +32,8 @@ Future<void> main() async {
 
     try {
       await wait(4000);
+      await driver.tap(find.byTooltip('일러스트로 보기'));
+      await driver.pump();
       await signal('start');
       final timer = Stopwatch()..start();
       Future<void> at(int ms) async {

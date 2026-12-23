@@ -1,5 +1,7 @@
 # MixMatch 期末核对 · 2026-12-23
 
+本次核对的是本地 design/night-taste 分支。100 款均有独立编号、韩英名称、材料分量、步骤、五项风味标签、说明和本地插画。99 款可查 TheCocktailDB 原版，威士忌高球沿用自有配方。风味是对韩语配方的估计。78 种材料按名称匹配，复合材料、过敏原和实际口味需要用户自行确认。
+
 按[课程清单](https://gai3008-final-a6099841.miri.dev/notice.html)和本地课程仓库的 `docs/guide/submission-checklist.md` 复核。截止按 [LearnUs](https://ys.learnus.org/mod/assign/view.php?id=4665071) 的 12 月 23 日 23:58（韩国时间）安排。仓库仅保留在本机。
 
 | 项 | 状态 | 依据或待办 |
@@ -7,7 +9,7 @@
 | 01 问题 | 已写明 | [原计划与成功条件](goal.md)。第一口发现味道或口感不符合期望是规划中的旅程低点。 |
 | 02 五屏 | 已验证 | [流程截图](validation.md)与 [Flutter 测试](../test/app_test.dart)。 |
 | 03 技术与数据 | 已验证 | [六项实现](../README.md)、[四种状态](validation.md)、[写入日志画面](screenshots/api.png)、[跨进程重启](../test/http_test.dart)。 |
-| 04 真机 | 部分完成 | [安装结果](ios-install.txt)。构建 4 已安装，锁屏时未能启动。构建 3 已启动，确认偏好与收藏写入。仍需本人拍安装照片和 30 秒视频，重开核对记录。 |
+| 04 真机 | 部分完成 | [安装结果](ios-install.txt)。100 款版尚待真机安装。旧版构建 4 已安装，锁屏时未能启动。构建 3 已启动，确认偏好与收藏写入。仍需本人拍安装照片和 30 秒视频，重开核对记录。 |
 | 05 商店页 | 已制作 | [含三张界面的虚拟商店图](store.png)。 |
 | 06 动画 | 已验证 | 选中卡片通过 Hero 进入详情。自动测试模拟 Reduce Motion，真机系统开关未复核。 |
 | 07 AI 使用 | 已记录 | [README 第 7 节](../README.md)及每次提交末行。App 和商店页标注 AI 生成的插画及文字。 |
@@ -18,9 +20,9 @@
 | 12 提交过程 | 本地可查 | 用 `git log --format="%h %an %s"` 核对作者与每个阶段。 |
 | 13 AI 末行 | 本地可查 | 用 `git log --format=%B` 核对工具、采纳、修改和舍弃。 |
 | 14 五份文件 | 已齐 | [README](../README.md)、[AGENTS](../AGENTS.md)、[goal](goal.md)、[menu](menu.md)、[progress](progress.md)。 |
-| 15 版本 | 仅本机 | 检查 `git rev-parse HEAD 'v2.0^{}'` 两行一致。暂未推送，没有可提交的 GitHub URL。 |
+| 15 版本 | 待发布 | [仓库](https://github.com/mrzhaobd-crypto/MixMatch)的历史版本与新版分开。本地 v2.0 指向 ab7f4a7。100 款分支未推送，不能用旧标签代表新版。 |
 | 16 来源和隐私 | 已检查项目 | 依赖和图片来源见 README。私有数据库和设备信息未打包。对外分享前另查视频通知、测试中个人资料及 Git 作者邮箱。 |
-| 17 发表 | 待本人完成 | 本机已备 13 页 PPT 和 PDF、5 分 45 秒无声演练。正式版须在 6 分钟内，含本人声音、幻灯片与真机画面。提交部分公开的 YouTube 链接及 PPT 或 PDF。 |
+| 17 发表 | 待本人完成 | 本机已备 13 页 PPT 和 PDF、5 分 45 秒无声演练。旧版演示文稿须同步配方数、界面和验证结果。正式版须在 6 分钟内，含本人声音、幻灯片与真机画面。提交部分公开的 YouTube 链接及 PPT 或 PDF。 |
 | 18 回看 | 待录制后完成 | 全程检查声音、文字、操作和链接访问。 |
 | 19 同伴反馈 | 待本人完成 | 面向两名同学，每人写保留点、建议、问题各一行。 |
 
@@ -34,7 +36,7 @@
 | 分层与共享 | [地址配置](../lib/config.dart) → [数据访问](../lib/data/recipe_repository.dart) → [共享状态](../lib/viewmodels/mix_match_view_model.dart)。详情、记录共用收藏和评价。 |
 | 输入与写入 | [偏好冲突](screenshots/conflict.png) · [评价必填](screenshots/form.png) · [新增](screenshots/feedback-added.png) · [修改](screenshots/review-changed.png)。[实际接口日志](server-test.txt)由隔离库生成。 |
 | 可靠性与易用性 | [两个扩展及取舍](menu.md)。已补测异常风味数据、失败后保留草稿、两版勾选对照和评价后改偏好。 |
-| 构建 4 | Flutter 分析、Dart 分析、19 项 Flutter 测试、3 项服务器测试、Web 构建通过。外部搜索、详情、材料与 24 张图片实测成功。 |
+| 100 款版 | Flutter 与 Dart 分析、25 项 Flutter 测试、4 项服务器测试、Web 与 iOS 模拟器构建通过。外部搜索、详情、材料和 99 张照片实测成功。 |
 
 ## 중간 프로젝트와 비교한 세 가지 변화
 

@@ -45,6 +45,14 @@ module.exports=function catalog(app){
   'Mint':'민트','Orange':'오렌지','Peach schnapps':'복숭아리큐르','Pineapple':'파인애플',
   'Prosecco':'프로세코','Rum':'럼','Salt':'소금','Simple syrup':'시럽','Soda water':'탄산수',
   'Sugar':'설탕','Sweet vermouth':'스위트베르무트','Tequila':'데킬라','Tonic water':'토닉워터',
+  'Amaretto':'아마레토','Apricot brandy':'살구브랜디','Banana':'바나나','Blue Curacao':'블루큐라소',
+  'Cherry brandy':'체리브랜디','Cinnamon':'계피스틱','Cloves':'정향','Coffee':'커피',
+  'Creme de Cassis':'카시스리큐르','Creme de Cacao':'카카오리큐르','Drambuie':'드람뷔',
+  'Dry Vermouth':'드라이베르무트','Galliano':'갈리아노','Ginger beer':'진저비어',
+  'Green Chartreuse':'그린샤르트뢰즈','Honey':'꿀','Maraschino Liqueur':'마라스키노',
+  'Nutmeg':'넛맥','Olive':'올리브','Pisco':'피스코','Red wine':'레드와인','Strawberries':'딸기',
+  'Tomato juice':'토마토주스','Water':'물','Worcestershire sauce':'우스터소스',
+  'Yellow Chartreuse':'옐로샤르트뢰즈','Absinthe':'압생트',
   'Triple sec':'트리플섹','Vodka':'보드카','Whiskey':'위스키','Whisky':'위스키'
  };
  app.get('/catalog/ingredients',async(req,res)=>{

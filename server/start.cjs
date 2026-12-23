@@ -6,11 +6,20 @@ const ingredients=new Set(seed.recipes.flatMap(r=>Object.keys(r.ingredients)));
 function prepare(file){
   if(!fs.existsSync(file)) return fs.copyFileSync(path.join(__dirname,'db.seed.json'),file);
   const old=JSON.parse(fs.readFileSync(file));
-  if(old.meta?.version===2)return;
-  if(!old.profile || !Array.isArray(old.feedback)) throw Error('Unknown db format');
-  fs.copyFileSync(file,file+'.v1-'+Date.now()+'.bak',fs.constants.COPYFILE_EXCL);
-  const upgraded={...seed,preferences:[{...seed.preferences[0],...old.profile.taste}],
-   favorites:old.profile.favorites.map((recipeId,i)=>({id:i+1,recipeId})),feedback:old.feedback};
+  const version=old.meta?.version??1;
+  if(version===seed.meta.version)return;
+  let upgraded;
+  if(version===2 && ['preferences','favorites','makes','feedback'].every(k=>Array.isArray(old[k]))){
+    // Only replace the read-only catalog. Never reassign a user's saved recipe ID.
+    if(!Array.isArray(old.recipes)||old.recipes.some(r=>!seed.recipes.some(n=>n.id===r.id && n.drinkId===r.drinkId))){
+      throw Error('Unexpected recipe ID mapping');
+    }
+    upgraded={...old,meta:{...old.meta,...seed.meta},recipes:seed.recipes,flavorProfiles:seed.flavorProfiles};
+  }else if(version===1 && old.profile && Array.isArray(old.feedback)){
+    upgraded={...seed,preferences:[{...seed.preferences[0],...old.profile.taste}],
+      favorites:old.profile.favorites.map((recipeId,i)=>({id:i+1,recipeId})),feedback:old.feedback};
+  }else throw Error('Unknown db format');
+  fs.copyFileSync(file,file+'.v'+version+'-'+Date.now()+'.bak',fs.constants.COPYFILE_EXCL);
   fs.writeFileSync(file+'.tmp',JSON.stringify(upgraded,null,2));
   fs.renameSync(file+'.tmp',file);
 }

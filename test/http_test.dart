@@ -49,7 +49,7 @@ void main() {
       }
 
       final vm = await start();
-      expect(vm.catalog, hasLength(25));
+      expect(vm.catalog, hasLength(100));
       await vm.saveTaste(Taste(avoid: {'민트'}));
       final results = await vm.recommendations(vm.taste);
       expect(results.first.name, '팔로마');

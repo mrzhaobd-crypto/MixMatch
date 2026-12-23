@@ -17,6 +17,7 @@ class _TastePageState extends State<TastePage> {
   final key = GlobalKey<FormState>();
   late Taste draft = context.read<MixMatchViewModel>().taste.copy();
   bool more = false;
+  final filters = <String, String>{};
   String? error;
   final scroll = ScrollController();
   @override
@@ -189,32 +190,55 @@ class _TastePageState extends State<TastePage> {
     List<String> options,
     Set<String> picked,
     bool exclude,
-  ) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const SizedBox(height: 15),
-      if (label == '가지고 있는 재료') Text(label, style: font(16, 750)),
-      Wrap(
-        spacing: 6,
-        children: [
-          for (final item in options)
-            ChipChoice(
-              item,
-              picked.contains(item),
-              () {
-                setState(() {
-                  if (!picked.add(item)) picked.remove(item);
-                  if (draft.owned.isEmpty) draft.onlyOwned = false;
-                });
-                key.currentState?.validate();
-              },
-              exclude: exclude,
-              group: label,
+  ) {
+    final query = filters[label] ?? '';
+    final searchable = options.length > 20;
+    final visible = searchable
+        ? options.where((v) => v.contains(query))
+        : options;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 15),
+        if (label == '가지고 있는 재료') Text(label, style: font(16, 750)),
+        if (searchable)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: TextFormField(
+              key: ValueKey(label),
+              initialValue: query,
+              onChanged: (value) =>
+                  setState(() => filters[label] = value.trim()),
+              decoration: InputDecoration(
+                hintText: '$label 검색',
+                prefixIcon: const Icon(Icons.search),
+              ),
             ),
-        ],
-      ),
-    ],
-  );
+          ),
+        if (visible.isEmpty) const Text('일치하는 재료가 없어요.'),
+        Wrap(
+          spacing: 6,
+          children: [
+            for (final item in visible)
+              ChipChoice(
+                item,
+                picked.contains(item),
+                () {
+                  setState(() {
+                    if (!picked.add(item)) picked.remove(item);
+                    if (draft.owned.isEmpty) draft.onlyOwned = false;
+                  });
+                  key.currentState?.validate();
+                },
+                exclude: exclude,
+                group: label,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<MixMatchViewModel>();

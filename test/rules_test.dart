@@ -24,9 +24,20 @@ void main() {
     expect(Taste(bitter: 5).distance(all.first), 3);
     expect(Taste.from(t.toJson()).onlyOwned, true);
   });
-  test('25개 레시피와 로컬 그림', () {
-    expect(all.map((r) => r.id).toSet().length, 25);
+  test('100개 레시피와 로컬 그림', () {
+    expect(all.map((r) => r.id).toSet().length, 100);
+    expect(all.map((r) => r.drinkId).toSet(), hasLength(100));
+    expect(all.map((r) => r.name).toSet(), hasLength(100));
+    expect(all.map((r) => r.en.toLowerCase()).toSet(), hasLength(100));
+    expect(all.map((r) => r.note).toSet(), hasLength(100));
+    expect(all.where((r) => r.hasPhoto), hasLength(99));
     for (final r in all) {
+      expect(r.ingredients.length, greaterThanOrEqualTo(2));
+      expect(r.ingredients.values.every((v) => v.trim().isNotEmpty), isTrue);
+      expect(r.steps.length, greaterThanOrEqualTo(2));
+      expect([r.sweet, r.sour, r.bitter], everyElement(inInclusiveRange(1, 5)));
+      expect(r.source, isNotEmpty);
+      expect(DateTime.tryParse(r.reviewed), isNotNull);
       expect(File(r.art).existsSync(), true);
       expect(r.steps, isNotEmpty);
     }
@@ -46,5 +57,26 @@ void main() {
   test('범위와 재료 충돌 검증', () {
     expect(Taste(sweet: 6).valid, false);
     expect(Taste(avoid: {'럼'}, prefer: {'럼'}).valid, false);
+  });
+
+  test('기존 25개의 순위 유지와 새 후보의 재료 조건', () {
+    final demo = Taste(avoid: {'민트'});
+    expect(demo.rank(all.take(25).toList()).take(5).map((r) => r.id), [
+      1,
+      14,
+      17,
+      7,
+      10,
+    ]);
+    expect(demo.rank(all).take(5).map((r) => r.id), [1, 14, 17, 28, 83]);
+    for (final r in all.skip(25)) {
+      final available = Taste(
+        onlyOwned: true,
+        owned: r.ingredients.keys.toSet(),
+      );
+      expect(available.rank(all), contains(r));
+      available.avoid.add(r.ingredients.keys.first);
+      expect(available.rank(all), isNot(contains(r)));
+    }
   });
 }

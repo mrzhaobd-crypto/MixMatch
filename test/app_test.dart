@@ -81,11 +81,13 @@ Future<void> start(WidgetTester t, Sandbox api, {double width = 390}) async {
 Future<void> shot(WidgetTester t, String name) async {
   if (!snapshots) return;
   await t.runAsync(() async {
-    for (final asset in ['hero', for (int i = 1; i <= 25; i++) '$i']) {
-      await precacheImage(
-        AssetImage('assets/art/$asset.png'),
-        t.element(find.byType(Scaffold).first),
-      );
+    for (final image in t.widgetList<Image>(find.byType(Image))) {
+      if (image.image is AssetImage) {
+        await precacheImage(
+          image.image,
+          t.element(find.byType(Scaffold).first),
+        );
+      }
     }
   });
   await t.pump();
@@ -461,7 +463,7 @@ void main() {
     await tap(t, '쌉쌀한');
     expect(find.text('팔로마'), findsNothing);
     expect(find.text('에스프레소 마티니'), findsOneWidget);
-    await tap(t, '전체');
+    await tap(t, '전체  100');
     await t.tap(find.byTooltip('검색'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'unlisted-test');
@@ -494,13 +496,13 @@ void main() {
     // ListView는 보이는 항목부터 그리므로 스크롤한 뒤 마지막 후보까지 확인한다.
     await t.drag(find.text('톰 콜린스'), const Offset(0, -560));
     await t.pumpAndSettle();
-    expect(find.text('마르가리타'), findsOneWidget);
-    expect(find.text('코스모폴리탄'), findsOneWidget);
+    expect(find.text('진 피즈'), findsOneWidget);
+    expect(find.text('존 콜린스'), findsOneWidget);
     final tail = t
         .widgetList<FlavorScale>(find.byType(FlavorScale))
         .map((e) => e.recipe.id)
         .toList();
-    expect(tail.sublist(tail.length - 2), [7, 10]);
+    expect(tail.sublist(tail.length - 2), [28, 83]);
     await tap(t, '조건 수정');
     expect(find.text('취향 설정'), findsOneWidget);
   });
@@ -523,4 +525,42 @@ void main() {
       expect(t.takeException(), isNull);
     },
   );
+
+  testWidgets('새 레시피 검색과 저장, 기록 동기화', (t) async {
+    final api = Sandbox();
+    await start(t, api, width: 360);
+    await t.pumpAndSettle();
+    expect(find.text('피스코 사워'), findsNothing);
+    await t.tap(find.byTooltip('검색'));
+    await t.pumpAndSettle();
+    for (final query in ['piscosour', '피스코 사워']) {
+      await t.enterText(find.byType(TextField), query);
+      await t.pumpAndSettle();
+      expect(find.text('검색 결과  1'), findsOneWidget);
+    }
+    await t.enterText(find.byType(TextField), '피스코');
+    await t.pumpAndSettle();
+    await tap(t, '피스코 사워');
+    await tap(t, '저장하기');
+    expect(api.db['favorites'].single['recipeId'], 100);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    await tap(t, '내 기록');
+    expect(find.text('피스코 사워'), findsOneWidget);
+  });
+
+  testWidgets('보유 재료 검색은 선택한 재료를 유지한다', (t) async {
+    await start(t, Sandbox());
+    await t.pumpAndSettle();
+    await tap(t, '취향 추천');
+    await tap(t, '보유 재료 · 0');
+    final search = find.byKey(const ValueKey('가지고 있는 재료'));
+    await t.enterText(search, '피스');
+    await t.pumpAndSettle();
+    await tap(t, '피스코');
+    await t.enterText(search, '없음');
+    await t.pumpAndSettle();
+    expect(find.text('일치하는 재료가 없어요.'), findsOneWidget);
+    expect(find.text('보유 재료 · 1'), findsOneWidget);
+  });
 }
